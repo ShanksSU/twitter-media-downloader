@@ -3,13 +3,13 @@
 // @name:ja      Twitter/X メディアダウンローダー
 // @name:zh-CN   Twitter/X 媒体下载器
 // @name:zh-TW   Twitter/X 媒體下載器
-// @description        Download Twitter/X media; trim videos to GIF and choose file sizes for MP4/GIF over 10 MB.
-// @description:ja     Twitter/Xの画像や動画をワンクリックでダウンロード。カスタムファイル名や履歴に対応。
-// @description:zh-CN  下载 Twitter/X 图片、视频和 GIF；支持 15 秒裁剪转换，超过 10 MB 的 MP4/GIF 可选择大小档位。
-// @description:zh-TW  一鍵下載 Twitter/X 圖片和影片，支援自訂檔名與下載歷史紀錄。
+// @description        One-click download of Twitter/X images, videos and GIFs with custom filenames and history. Convert videos to compact GIFs locally (trim editor, up to 15 s) and pick a smaller size when an MP4/GIF exceeds 10 MB.
+// @description:ja     Twitter/X の画像・動画・GIF をワンクリックで保存。カスタムファイル名と履歴に対応。動画はトリミング（最大 15 秒）してローカルで軽量な GIF に変換でき、10 MB を超える MP4/GIF はサイズを選べます。
+// @description:zh-CN  一键下载 Twitter/X 图片、视频和 GIF，支持自定义文件名与下载记录；视频可裁剪（最长 15 秒）并在本地转换为体积更小的 GIF，超过 10 MB 的 MP4/GIF 可选择大小档位。
+// @description:zh-TW  一鍵下載 Twitter/X 圖片、影片和 GIF，支援自訂檔名與下載紀錄；影片可裁剪（最長 15 秒）並在本機轉換為體積更小的 GIF，超過 10 MB 的 MP4/GIF 可選擇大小檔位。
 // @author      ShanksSU
 // @namespace    https://github.com/ShanksSU/twitter-media-downloader
-// @version     0.3.8
+// @version     0.3.14
 // @match       https://twitter.com/*
 // @match       https://x.com/*
 // @icon        https://www.google.com/s2/favicons?sz=64&domain=x.com
@@ -26,14 +26,14 @@
 // ==/UserScript==
 
 class Config {
-    static version = '0.3.8';
+    static version = '0.3.14';
     static AUTH_TOKEN = 'Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA';
     static defaultFilename = '{user-name}(@{user-id})_{index}';
     static language = {
-        en: { download: 'Download', completed: 'Download Completed', settings: 'Settings', history: 'Download Log', empty: 'No history yet.', unknown_date: 'Unknown Date', saved: 'Saved', dialog: { title: 'Download Settings', save: 'Save', save_history: 'Remember download history', auto_bookmark: 'Auto Bookmark on Download', enable_shortcut: 'Enable Keyboard Shortcut', clear_history: 'Clear All History', clear_confirm: 'Clear all download history?', pattern: 'File Name Pattern', preview: 'Preview:', empty_pattern: 'Pattern cannot be empty.', reset: '(Reset)', custom_mode: '(Custom Mode)', tag_mode: '(Tag Mode)', shortcut: 'Keyboard Shortcut:', tags: { '{user-name}': 'User Name', '{user-id}': 'User ID', '{status-id}': 'Tweet ID', '{date-time}': 'Time (UTC)', '{date-time-local}': 'Time (Local)', '{full-text}': 'Full Text', '{fav-count}': 'Likes', '{file-type}': 'Media Type', '{file-name}': 'Original Filename', '{media-count}': 'Media Count', '{index}': 'Index', '{rt-user-name}': 'RT User Name', '{rt-user-id}': 'RT User ID' } }, table: { thumb: 'Thumb', user: 'User', type: 'Type', size: 'Size', postTime: 'Post Time', downTime: 'Download Time', action: 'Action', go: 'Go', del: 'Delete' } },
-        ja: { download: 'ダウンロード', completed: 'ダウンロード完了', settings: '設定', history: 'ダウンロード履歴', empty: '履歴はありません。', unknown_date: '日付不明', saved: '保存しました', dialog: { title: 'ダウンロード設定', save: '保存', save_history: 'ダウンロード履歴を保存する', auto_bookmark: 'ダウンロード時に自動ブックマーク', enable_shortcut: 'キーボードショートカットを有効にする', clear_history: '履歴をクリア', clear_confirm: 'ダウンロード履歴を削除する？', pattern: 'ファイル名パターン', preview: 'プレビュー:', empty_pattern: 'パターンは空にできません。', reset: '(リセット)', custom_mode: '(カスタム)', tag_mode: '(タグモード)', shortcut: 'ショートカットキー:', tags: { '{user-name}': 'ユーザー名', '{user-id}': 'ユーザーID', '{status-id}': 'ツイートID', '{date-time}': '時間 (UTC)', '{date-time-local}': '時間 (ローカル)', '{full-text}': 'ツイート本文', '{fav-count}': 'いいね数', '{file-type}': 'メディア種類', '{file-name}': '元のファイル名', '{media-count}': 'メディア数', '{index}': 'インデックス', '{rt-user-name}': 'RT ユーザー名', '{rt-user-id}': 'RT ユーザーID' } }, table: { thumb: 'サムネ', user: 'ユーザー', type: '種類', size: 'サイズ', postTime: '投稿時間', downTime: '保存時間', action: 'アクション', go: '開く', del: '削除' } },
-        zh: { download: '下载', completed: '下载完成', settings: '设置', history: '下载记录', empty: '暂无记录。', unknown_date: '未知时间', saved: '已保存', dialog: { title: '下载设置', save: '保存', save_history: '保存下载记录', auto_bookmark: '下载时自动加入书签', enable_shortcut: '启用快捷键', clear_history: '(清除)', clear_confirm: '确认要清除下载记录？', pattern: '文件名格式', preview: '预览:', empty_pattern: '文件名格式不能为空。', reset: '(重置)', custom_mode: '(自订模式)', tag_mode: '(标签模式)', shortcut: '快捷键设定:', tags: { '{user-name}': '用户名称', '{user-id}': '用户账号', '{status-id}': '推文 ID', '{date-time}': '时间 (UTC)', '{date-time-local}': '时间 (本地)', '{full-text}': '推文內文', '{fav-count}': '点赞数', '{file-type}': '媒体类型', '{file-name}': '原始文件名', '{media-count}': '媒体总数', '{index}': '序号', '{rt-user-name}': '转帖者名称', '{rt-user-id}': '转帖者账号' } }, table: { thumb: '缩图', user: '用户', type: '类型', size: '大小', postTime: '贴文时间', downTime: '下载时间', action: '动作', go: '前往', del: '删除' } },
-        'zh-Hant': { download: '下載', completed: '下載完成', settings: '設置', history: '下載紀錄', empty: '暫無紀錄。', unknown_date: '未知時間', saved: '已保存', dialog: { title: '下載設置', save: '保存', save_history: '保存下載記錄', auto_bookmark: '下載時自動加入書籤', enable_shortcut: '啟用快捷鍵', clear_history: '(清除)', clear_confirm: '確認要清除下載記錄？', pattern: '文件名規則', preview: '預覽:', empty_pattern: '文件名規則不能為空。', reset: '(重置)', custom_mode: '(自訂模式)', tag_mode: '(標籤模式)', shortcut: '快捷鍵設定:', tags: { '{user-name}': '使用者名稱', '{user-id}': '使用者帳號', '{status-id}': '推文 ID', '{date-time}': '時間 (UTC)', '{date-time-local}': '時間 (本地)', '{full-text}': '推文內文', '{fav-count}': '喜歡數量', '{file-type}': '媒體類型', '{file-name}': '原始檔名', '{media-count}': '媒體總數', '{index}': '排序序號', '{rt-user-name}': 'RT User Name', '{rt-user-id}': 'RT User ID' } }, table: { thumb: '縮圖', user: '用戶', type: '類型', size: '大小', postTime: '貼文時間', downTime: '下載時間', action: '動作', go: '前往', del: '刪除' } }
+        en: { download: 'Download', completed: 'Download Completed', settings: 'Settings', history: 'Download Log', empty: 'No history yet.', unknown_date: 'Unknown Date', saved: 'Saved', dialog: { title: 'Download Settings', save: 'Save', save_history: 'Remember download history', auto_bookmark: 'Auto Bookmark on Download', enable_shortcut: 'Enable Keyboard Shortcut', gif_dither: 'GIF dithering (smoother gradients, slightly larger file)', gif_tolerance: 'GIF tolerant diff (much smaller for noisy videos, near-lossless)', clear_history: 'Clear All History', clear_confirm: 'Clear all download history?', pattern: 'File Name Pattern', preview: 'Preview:', empty_pattern: 'Pattern cannot be empty.', reset: '(Reset)', custom_mode: '(Custom Mode)', tag_mode: '(Tag Mode)', shortcut: 'Keyboard Shortcut:', tags: { '{user-name}': 'User Name', '{user-id}': 'User ID', '{status-id}': 'Tweet ID', '{date-time}': 'Time (UTC)', '{date-time-local}': 'Time (Local)', '{full-text}': 'Full Text', '{fav-count}': 'Likes', '{file-type}': 'Media Type', '{file-name}': 'Original Filename', '{media-count}': 'Media Count', '{index}': 'Index', '{rt-user-name}': 'RT User Name', '{rt-user-id}': 'RT User ID' } }, table: { thumb: 'Thumb', user: 'User', type: 'Type', size: 'Size', postTime: 'Post Time', downTime: 'Download Time', action: 'Action', go: 'Go', del: 'Delete' }, gif: {"button": "GIF", "button_title": "Convert video to GIF (up to {n}s; trim longer videos; no audio)", "cancelled": "Download cancelled", "close": "Close", "cancel": "Cancel", "size_title": "Choose {kind} file size", "size_lead_single": "The file exceeds 10 MB. Confirm the download or cancel.", "size_lead": "Choose a smaller size if needed. The largest option is selected by default.", "size_note_gif_single": "This original GIF exceeds 10 MB. Confirm to keep the original file, or cancel.", "size_note_gif": "≈ means estimated size; the result depends on the images. Smaller options reduce resolution or frame rate, keeping the same duration.", "size_note_mp4_single": "Only one MP4 version is available for this video.", "size_note_mp4": "Smaller options may reduce resolution. ≈ is a bitrate estimate; actual size may differ.", "size_download_original": "Download original", "size_convert": "Convert & download", "size_download": "Download selection", "tier_large": "Large · Default", "tier_medium": "Medium", "tier_small": "Small", "size_unknown": "Unknown size", "original_gif": "Original GIF", "trim_label": "Trim video to GIF", "trim_title": "Trim to GIF", "source": "Source", "max": "Max", "preview": "Video preview", "go_in": "Go to In", "prev_frame": "Previous frame", "play": "Play / pause selection", "next_frame": "Next frame", "go_out": "Go to Out", "loop": "Loop", "mark_in_title": "Mark In at playhead", "mark_in": "In", "mark_out_title": "Mark Out at playhead", "mark_out": "Out", "in_short": "In", "out_short": "Out", "in_seconds": "In (s)", "out_seconds": "Out (s)", "timeline": "Trim timeline", "move_selection": "Move selection", "in_point": "In point", "out_point": "Out point", "playhead": "Playhead", "keys": "Space play · I / O mark in/out · ← → frame (Shift ±1s) · L loop", "convert": "Convert to GIF", "output": "Output {w} × {h} · {fps} fps · {frames} frames · no audio", "limit": "{n}s limit reached — drag the middle of the selection to move it.", "preview_failed": "Preview could not play. Please retry.", "options": "GIF options", "dither": "Dither", "dither_title": "Ordered dithering: smoother gradients, slightly larger file", "tolerance": "Tolerant diff", "tolerance_title": "Treat nearly identical colours as unchanged: much smaller files for noisy videos, near-lossless", "errors": {"GIF_CANCELLED": "Cancelled", "SIZE_PICKER_UNAVAILABLE": "Size selection unavailable. Refresh X and retry.", "INVALID_SIZE_OPTION": "Invalid size option.", "DECODE_FAILED": "Video decoding failed.", "DECODE_TIMEOUT": "Video decoding timed out.", "INVALID_DURATION": "Could not read the video duration.", "TOO_LONG": "Only videos up to {n}s can be converted.", "INVALID_RANGE": "Invalid trim range.", "SOURCE_TOO_LARGE": "Source file exceeds 100 MB.", "NEED_VIDEO": "A video source is required.", "INVALID_METADATA": "Invalid video information.", "INVALID_PROFILE": "Invalid GIF size option.", "OUTPUT_TOO_LARGE": "GIF exceeds 100 MB.", "NO_MP4": "No MP4 source available.", "NO_VIDEO": "This post has no video to convert.", "PREVIEW_FAILED": "Preview video decoding failed.", "HTTP": "Download failed (HTTP {status}).", "CANVAS_UNAVAILABLE": "Canvas is unavailable in this browser.", "CONVERT_FAILED": "GIF conversion failed."}} },
+        ja: { download: 'ダウンロード', completed: 'ダウンロード完了', settings: '設定', history: 'ダウンロード履歴', empty: '履歴はありません。', unknown_date: '日付不明', saved: '保存しました', dialog: { title: 'ダウンロード設定', save: '保存', save_history: 'ダウンロード履歴を保存する', auto_bookmark: 'ダウンロード時に自動ブックマーク', enable_shortcut: 'キーボードショートカットを有効にする', gif_dither: 'GIF ディザリング（グラデーションが滑らか、容量やや増）', gif_tolerance: 'GIF 許容差分（ノイズの多い動画で大幅に軽量、ほぼ劣化なし）', clear_history: '履歴をクリア', clear_confirm: 'ダウンロード履歴を削除する？', pattern: 'ファイル名パターン', preview: 'プレビュー:', empty_pattern: 'パターンは空にできません。', reset: '(リセット)', custom_mode: '(カスタム)', tag_mode: '(タグモード)', shortcut: 'ショートカットキー:', tags: { '{user-name}': 'ユーザー名', '{user-id}': 'ユーザーID', '{status-id}': 'ツイートID', '{date-time}': '時間 (UTC)', '{date-time-local}': '時間 (ローカル)', '{full-text}': 'ツイート本文', '{fav-count}': 'いいね数', '{file-type}': 'メディア種類', '{file-name}': '元のファイル名', '{media-count}': 'メディア数', '{index}': 'インデックス', '{rt-user-name}': 'RT ユーザー名', '{rt-user-id}': 'RT ユーザーID' } }, table: { thumb: 'サムネ', user: 'ユーザー', type: '種類', size: 'サイズ', postTime: '投稿時間', downTime: '保存時間', action: 'アクション', go: '開く', del: '削除' }, gif: {"button": "GIF", "button_title": "動画を GIF に変換（最大 {n} 秒、長い動画はトリミング可、音声なし）", "cancelled": "ダウンロードをキャンセルしました", "close": "閉じる", "cancel": "キャンセル", "size_title": "{kind} のファイルサイズを選択", "size_lead_single": "ファイルが 10 MB を超えています。ダウンロードするかキャンセルしてください。", "size_lead": "必要に応じて小さいサイズを選べます。既定では最大サイズが選択されています。", "size_note_gif_single": "この元の GIF は 10 MB を超えています。元のファイルのまま保存するか、キャンセルしてください。", "size_note_gif": "≈ は推定サイズで、実際の結果は映像の内容によって変わります。小さいサイズは解像度またはフレームレートを下げますが、長さは変わりません。", "size_note_mp4_single": "この動画には MP4 が 1 種類しかなく、小さいサイズはありません。", "size_note_mp4": "小さいサイズは画質が下がる場合があります。≈ はビットレートからの推定で、実際のサイズとは異なる場合があります。", "size_download_original": "元のファイルを保存", "size_convert": "変換して保存", "size_download": "選択したサイズで保存", "tier_large": "大 · 既定", "tier_medium": "中", "tier_small": "小", "size_unknown": "サイズ不明", "original_gif": "元の GIF", "trim_label": "動画をトリミングして GIF に変換", "trim_title": "GIF にトリミング", "source": "元動画", "max": "上限", "preview": "動画プレビュー", "go_in": "イン点へ移動", "prev_frame": "前のフレーム", "play": "選択範囲を再生 / 一時停止", "next_frame": "次のフレーム", "go_out": "アウト点へ移動", "loop": "ループ再生", "mark_in_title": "再生ヘッドの位置をイン点に設定", "mark_in": "イン点", "mark_out_title": "再生ヘッドの位置をアウト点に設定", "mark_out": "アウト点", "in_short": "イン", "out_short": "アウト", "in_seconds": "イン点（秒）", "out_seconds": "アウト点（秒）", "timeline": "トリミング用タイムライン", "move_selection": "選択範囲を移動", "in_point": "イン点", "out_point": "アウト点", "playhead": "再生ヘッド", "keys": "Space 再生 · I / O イン・アウト点 · ← → コマ送り（Shift で ±1 秒）· L ループ", "convert": "GIF に変換", "output": "出力 {w} × {h} · {fps} fps · {frames} フレーム · 音声なし", "limit": "上限の {n} 秒に達しました。選択範囲の中央をドラッグすると全体を移動できます。", "preview_failed": "プレビューを再生できませんでした。もう一度お試しください。", "options": "GIF オプション", "dither": "ディザ", "dither_title": "順序ディザ：グラデーションが滑らかになり、容量はやや増えます", "tolerance": "許容差分", "tolerance_title": "ほぼ同じ色を変化なしとして扱います：ノイズの多い動画で大幅に軽量化（ほぼ劣化なし）", "errors": {"GIF_CANCELLED": "キャンセルしました", "SIZE_PICKER_UNAVAILABLE": "サイズ選択を準備できません。X を再読み込みしてやり直してください。", "INVALID_SIZE_OPTION": "無効なサイズオプションです。", "DECODE_FAILED": "動画のデコードに失敗しました。", "DECODE_TIMEOUT": "動画のデコードがタイムアウトしました。", "INVALID_DURATION": "動画の長さを取得できません。", "TOO_LONG": "変換できるのは {n} 秒以内の動画のみです。", "INVALID_RANGE": "トリミング範囲が無効です。", "SOURCE_TOO_LARGE": "元ファイルが 100 MB を超えています。", "NEED_VIDEO": "動画ファイルが必要です。", "INVALID_METADATA": "動画情報が無効です。", "INVALID_PROFILE": "無効な GIF サイズです。", "OUTPUT_TOO_LARGE": "GIF が 100 MB を超えました。", "NO_MP4": "MP4 動画が見つかりません。", "NO_VIDEO": "この投稿には変換できる動画がありません。", "PREVIEW_FAILED": "プレビュー動画のデコードに失敗しました。", "HTTP": "ダウンロードに失敗しました（HTTP {status}）。", "CANVAS_UNAVAILABLE": "このブラウザでは Canvas を使用できません。", "CONVERT_FAILED": "GIF 変換に失敗しました。"}} },
+        zh: { download: '下载', completed: '下载完成', settings: '设置', history: '下载记录', empty: '暂无记录。', unknown_date: '未知时间', saved: '已保存', dialog: { title: '下载设置', save: '保存', save_history: '保存下载记录', auto_bookmark: '下载时自动加入书签', enable_shortcut: '启用快捷键', gif_dither: 'GIF 抖动（渐变更平滑，文件略大）', gif_tolerance: 'GIF 容差差分（噪点多的视频体积大幅减小，近乎无损）', clear_history: '(清除)', clear_confirm: '确认要清除下载记录？', pattern: '文件名格式', preview: '预览:', empty_pattern: '文件名格式不能为空。', reset: '(重置)', custom_mode: '(自订模式)', tag_mode: '(标签模式)', shortcut: '快捷键设定:', tags: { '{user-name}': '用户名称', '{user-id}': '用户账号', '{status-id}': '推文 ID', '{date-time}': '时间 (UTC)', '{date-time-local}': '时间 (本地)', '{full-text}': '推文內文', '{fav-count}': '点赞数', '{file-type}': '媒体类型', '{file-name}': '原始文件名', '{media-count}': '媒体总数', '{index}': '序号', '{rt-user-name}': '转帖者名称', '{rt-user-id}': '转帖者账号' } }, table: { thumb: '缩图', user: '用户', type: '类型', size: '大小', postTime: '贴文时间', downTime: '下载时间', action: '动作', go: '前往', del: '删除' }, gif: {"button": "转 GIF", "button_title": "视频转 GIF（最多 {n} 秒，长视频可裁剪，无声音）", "cancelled": "已取消下载", "close": "关闭", "cancel": "取消", "size_title": "选择 {kind} 文件大小", "size_lead_single": "已确认文件超过 10 MB，请选择下载或取消。", "size_lead": "较大文件可选择更小档位，默认保留最大档。", "size_note_gif_single": "此原始 GIF 超过 10 MB。确认后按原文件保存，或取消下载。", "size_note_gif": "≈ 为预估大小，实际结果随画面变化。小档会降低分辨率或帧率，时长不变。", "size_note_mp4_single": "此视频仅提供一个 MP4 版本，暂无更小档位。", "size_note_mp4": "较小档位可能降低清晰度。≈ 为按码率估算，实际大小可能不同。", "size_download_original": "下载原文件", "size_convert": "转换并下载", "size_download": "下载所选档位", "tier_large": "大 · 默认", "tier_medium": "中", "tier_small": "小", "size_unknown": "无法预估", "original_gif": "原始 GIF", "trim_label": "裁剪视频并转为 GIF", "trim_title": "裁剪为 GIF", "source": "源", "max": "上限", "preview": "视频预览", "go_in": "跳到入点", "prev_frame": "上一帧", "play": "播放 / 暂停选区", "next_frame": "下一帧", "go_out": "跳到出点", "loop": "循环播放", "mark_in_title": "在播放头处设为入点", "mark_in": "入点", "mark_out_title": "在播放头处设为出点", "mark_out": "出点", "in_short": "入", "out_short": "出", "in_seconds": "入点（秒）", "out_seconds": "出点（秒）", "timeline": "剪辑时间轴", "move_selection": "移动选区", "in_point": "入点", "out_point": "出点", "playhead": "播放头", "keys": "空格 播放 · I / O 入出点 · ← → 逐帧（Shift ±1 秒）· L 循环", "convert": "转换为 GIF", "output": "输出 {w} × {h} · {fps} fps · {frames} 帧 · 无声音", "limit": "已达 {n} 秒上限：选区不能再扩大，可拖动选区中部整体移动。", "preview_failed": "无法播放预览，请重试。", "options": "GIF 选项", "dither": "抖动", "dither_title": "有序抖动：渐变更平滑，文件略大", "tolerance": "容差差分", "tolerance_title": "把几乎相同的颜色视为未变化：噪点多的视频体积大幅减小，近乎无损", "errors": {"GIF_CANCELLED": "已取消", "SIZE_PICKER_UNAVAILABLE": "大小选择未就绪，请刷新 X 后重试。", "INVALID_SIZE_OPTION": "无效的大小选项。", "DECODE_FAILED": "视频解码失败。", "DECODE_TIMEOUT": "视频解码超时。", "INVALID_DURATION": "无法读取视频时长。", "TOO_LONG": "仅支持 {n} 秒以内的视频。", "INVALID_RANGE": "裁剪起止时间无效。", "SOURCE_TOO_LARGE": "源文件超过 100 MB。", "NEED_VIDEO": "需要视频源文件。", "INVALID_METADATA": "无效的视频信息。", "INVALID_PROFILE": "无效的 GIF 档位。", "OUTPUT_TOO_LARGE": "GIF 文件超过 100 MB。", "NO_MP4": "未找到 MP4 视频源。", "NO_VIDEO": "这条帖子没有可转换的视频。", "PREVIEW_FAILED": "预览视频解码失败。", "HTTP": "下载失败（HTTP {status}）。", "CANVAS_UNAVAILABLE": "当前浏览器无法使用 Canvas。", "CONVERT_FAILED": "GIF 转换失败。"}} },
+        'zh-Hant': { download: '下載', completed: '下載完成', settings: '設置', history: '下載紀錄', empty: '暫無紀錄。', unknown_date: '未知時間', saved: '已保存', dialog: { title: '下載設置', save: '保存', save_history: '保存下載記錄', auto_bookmark: '下載時自動加入書籤', enable_shortcut: '啟用快捷鍵', gif_dither: 'GIF 抖動（漸層更平滑，檔案略大）', gif_tolerance: 'GIF 容差差分（雜訊多的影片體積大幅減小，近乎無損）', clear_history: '(清除)', clear_confirm: '確認要清除下載記錄？', pattern: '文件名規則', preview: '預覽:', empty_pattern: '文件名規則不能為空。', reset: '(重置)', custom_mode: '(自訂模式)', tag_mode: '(標籤模式)', shortcut: '快捷鍵設定:', tags: { '{user-name}': '使用者名稱', '{user-id}': '使用者帳號', '{status-id}': '推文 ID', '{date-time}': '時間 (UTC)', '{date-time-local}': '時間 (本地)', '{full-text}': '推文內文', '{fav-count}': '喜歡數量', '{file-type}': '媒體類型', '{file-name}': '原始檔名', '{media-count}': '媒體總數', '{index}': '排序序號', '{rt-user-name}': 'RT User Name', '{rt-user-id}': 'RT User ID' } }, table: { thumb: '縮圖', user: '用戶', type: '類型', size: '大小', postTime: '貼文時間', downTime: '下載時間', action: '動作', go: '前往', del: '刪除' }, gif: {"button": "轉 GIF", "button_title": "影片轉 GIF（最多 {n} 秒，長影片可裁剪，無聲音）", "cancelled": "已取消下載", "close": "關閉", "cancel": "取消", "size_title": "選擇 {kind} 檔案大小", "size_lead_single": "檔案已超過 10 MB，請選擇下載或取消。", "size_lead": "較大檔案可選擇更小檔位，預設保留最大檔。", "size_note_gif_single": "此原始 GIF 超過 10 MB。確認後按原檔儲存，或取消下載。", "size_note_gif": "≈ 為預估大小，實際結果隨畫面變化。小檔會降低解析度或影格率，時長不變。", "size_note_mp4_single": "此影片僅提供一個 MP4 版本，暫無更小檔位。", "size_note_mp4": "較小檔位可能降低清晰度。≈ 為依位元率估算，實際大小可能不同。", "size_download_original": "下載原檔", "size_convert": "轉換並下載", "size_download": "下載所選檔位", "tier_large": "大 · 預設", "tier_medium": "中", "tier_small": "小", "size_unknown": "無法預估", "original_gif": "原始 GIF", "trim_label": "裁剪影片並轉為 GIF", "trim_title": "裁剪為 GIF", "source": "來源", "max": "上限", "preview": "影片預覽", "go_in": "跳到入點", "prev_frame": "上一格", "play": "播放 / 暫停選取範圍", "next_frame": "下一格", "go_out": "跳到出點", "loop": "循環播放", "mark_in_title": "在播放頭處設為入點", "mark_in": "入點", "mark_out_title": "在播放頭處設為出點", "mark_out": "出點", "in_short": "入", "out_short": "出", "in_seconds": "入點（秒）", "out_seconds": "出點（秒）", "timeline": "剪輯時間軸", "move_selection": "移動選取範圍", "in_point": "入點", "out_point": "出點", "playhead": "播放頭", "keys": "空白鍵 播放 · I / O 入出點 · ← → 逐格（Shift ±1 秒）· L 循環", "convert": "轉換為 GIF", "output": "輸出 {w} × {h} · {fps} fps · {frames} 格 · 無聲音", "limit": "已達 {n} 秒上限：選取範圍無法再擴大，可拖曳中間整體移動。", "preview_failed": "無法播放預覽，請重試。", "options": "GIF 選項", "dither": "抖動", "dither_title": "有序抖動：漸層更平滑，檔案略大", "tolerance": "容差差分", "tolerance_title": "將幾乎相同的顏色視為未變化：雜訊多的影片體積大幅減小，近乎無損", "errors": {"GIF_CANCELLED": "已取消", "SIZE_PICKER_UNAVAILABLE": "大小選擇尚未就緒，請重新整理 X 後重試。", "INVALID_SIZE_OPTION": "無效的大小選項。", "DECODE_FAILED": "影片解碼失敗。", "DECODE_TIMEOUT": "影片解碼逾時。", "INVALID_DURATION": "無法讀取影片時長。", "TOO_LONG": "僅支援 {n} 秒以內的影片。", "INVALID_RANGE": "裁剪起訖時間無效。", "SOURCE_TOO_LARGE": "來源檔案超過 100 MB。", "NEED_VIDEO": "需要影片來源檔案。", "INVALID_METADATA": "無效的影片資訊。", "INVALID_PROFILE": "無效的 GIF 檔位。", "OUTPUT_TOO_LARGE": "GIF 檔案超過 100 MB。", "NO_MP4": "找不到 MP4 影片來源。", "NO_VIDEO": "這則貼文沒有可轉換的影片。", "PREVIEW_FAILED": "預覽影片解碼失敗。", "HTTP": "下載失敗（HTTP {status}）。", "CANVAS_UNAVAILABLE": "目前瀏覽器無法使用 Canvas。", "CONVERT_FAILED": "GIF 轉換失敗。"}} }
     };
 
     static logIconUri = `data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'%3E%3C/path%3E%3Cpolyline points='14 2 14 8 20 8'%3E%3C/polyline%3E%3Cline x1='16' y1='13' x2='8' y2='13'%3E%3C/line%3E%3Cline x1='16' y1='17' x2='8' y2='17'%3E%3C/line%3E%3Cpolyline points='10 9 9 9 8 9'%3E%3C/polyline%3E%3C/svg%3E`;
@@ -233,6 +233,80 @@ class Config {
         .tmd-dark-theme .tmd-tag-btn:hover { background: #2c3640; color: #1d9bf0; border-color: #1d9bf0; }
     `;
 
+    // Shared theme for the size picker and the trim editor (dark, NLE-style).
+    static dialog_css = `
+        .tmd-dlg{--bg:oklch(19% .02 260);--panel:oklch(23.5% .022 260);--line:oklch(35% .02 260);--text:#f1f5f9;--muted:oklch(72% .02 260);--accent:oklch(84% .15 85);--accent-ink:#1d1500;--head:oklch(66% .22 25);box-sizing:border-box;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;box-shadow:0 24px 64px #000a;overflow:hidden}
+        .tmd-dlg *{box-sizing:border-box}
+        .tmd-dlg::backdrop{background:#000c;backdrop-filter:blur(2px)}
+        .tmd-dlg-head{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+        .tmd-dlg-head h2{margin:0 auto 0 0;font-size:16px;font-weight:650;color:inherit}
+        .tmd-chip{padding:2px 9px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--muted);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+        .tmd-dlg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+        .tmd-dlg button:hover:not(:disabled){border-color:var(--accent)}
+        .tmd-dlg button:disabled{opacity:.4;cursor:not-allowed}
+        .tmd-dlg button.tmd-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+        .tmd-dlg button.tmd-primary:hover:not(:disabled){filter:brightness(1.08)}
+        .tmd-dlg button.tmd-x{width:32px;min-height:32px;padding:0;border-color:transparent;background:transparent;color:var(--muted)}
+        .tmd-dlg button.tmd-x:hover{color:var(--text);background:var(--panel)}
+        .tmd-dlg :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+        .tmd-dlg kbd{padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--bg);color:var(--muted);font:11px ui-monospace,monospace}
+        .tmd-dlg-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel)}
+        .tmd-size{width:min(500px,94vw);max-height:90vh;overflow:auto}
+        .tmd-size-body{padding:16px 18px}
+        .tmd-size-body p{margin:0 0 8px;color:var(--muted)}
+        .tmd-size-name{font:12px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .tmd-size-choices{display:grid;gap:8px;margin:14px 0}
+        .tmd-size-option{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:2px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s}
+        .tmd-size-option:hover{border-color:var(--accent)}
+        .tmd-size-option:has(input:checked){border-color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,var(--panel))}
+        .tmd-size-option input{margin:0;accent-color:var(--accent)}
+        .tmd-size-value{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+        .tmd-size-detail{grid-column:2/4;font-size:12px;color:var(--muted)}
+        .tmd-size-body .tmd-size-note{margin:0;font-size:12px}
+        .tmd-trim{width:min(880px,96vw);max-height:94vh;overflow:auto}
+        .tmd-trim-viewer{position:relative;display:flex;justify-content:center;background:#000}
+        .tmd-trim-viewer video{display:block;width:100%;height:min(42vh,420px);object-fit:contain;cursor:pointer}
+        .tmd-trim-tc{position:absolute;left:12px;bottom:10px;padding:2px 8px;border-radius:6px;background:#000b;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none}
+        .tmd-trim-transport{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px}
+        .tmd-trim-buttons,.tmd-trim-points{display:flex;align-items:center;gap:6px}
+        .tmd-dlg .tmd-trim-buttons button{width:36px;padding:0}
+        .tmd-dlg .tmd-trim-buttons .tmd-trim-play{width:46px;border-radius:99px;background:var(--text);border-color:var(--text);color:var(--bg)}
+        .tmd-dlg .tmd-trim-buttons .tmd-on{color:var(--accent);border-color:var(--accent)}
+        .tmd-trim-points label{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px}
+        .tmd-trim-points input{width:78px;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:13px ui-monospace,monospace;text-align:right}
+        .tmd-trim-timeline{padding:2px 30px 4px}
+        .tmd-trim-area{position:relative;touch-action:none;user-select:none;cursor:pointer}
+        .tmd-trim-ruler{position:relative;height:22px;color:var(--muted);font:11px ui-monospace,monospace}
+        .tmd-trim-ruler span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+        .tmd-trim-ruler span::after{content:'';position:absolute;left:50%;top:16px;width:1px;height:6px;background:var(--line)}
+        .tmd-trim-track{position:relative;height:60px;border-radius:6px;background:var(--panel)}
+        .tmd-trim-strip{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
+        .tmd-trim-shade{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#000a 0 6px,#000d 6px 12px)}
+        .tmd-trim-shade[data-side=left]{left:0;border-radius:6px 0 0 6px}
+        .tmd-trim-shade[data-side=right]{right:0;border-radius:0 6px 6px 0}
+        .tmd-trim-sel{position:absolute;top:0;bottom:0;display:grid;place-items:center;border-block:3px solid var(--accent);cursor:grab}
+        .tmd-trim-sel:active{cursor:grabbing}
+        .tmd-trim-len{padding:1px 6px;border-radius:4px;background:#000b;color:var(--accent);font:600 11px ui-monospace,monospace;pointer-events:none}
+        .tmd-trim-grip{position:absolute;top:0;bottom:0;z-index:2;width:16px;background:var(--accent);cursor:ew-resize}
+        .tmd-trim-grip[data-drag=start]{transform:translateX(-100%);border-radius:6px 0 0 6px}
+        .tmd-trim-grip[data-drag=end]{border-radius:0 6px 6px 0}
+        .tmd-trim-grip::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:22px;transform:translate(-50%,-50%);border-radius:2px;background:var(--accent-ink);opacity:.55}
+        .tmd-trim-head{position:absolute;top:0;bottom:0;z-index:3;width:18px;transform:translateX(-50%);cursor:ew-resize}
+        .tmd-trim-head::before{content:'';position:absolute;left:50%;top:3px;width:12px;height:13px;transform:translateX(-50%);border-radius:3px 3px 50% 50%;background:var(--head)}
+        .tmd-trim-head::after{content:'';position:absolute;left:50%;top:14px;bottom:-3px;width:2px;transform:translateX(-50%);background:var(--head);box-shadow:0 0 0 1px #0006}
+        .tmd-trim-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 18px 0;color:var(--muted);font-size:12px}
+        .tmd-trim-options>span{margin-right:4px}
+        .tmd-dlg .tmd-toggle{min-height:30px;padding:4px 12px 4px 10px;border-radius:99px;font-size:13px}
+        .tmd-dlg .tmd-toggle::before{content:'';width:10px;height:10px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%}
+        .tmd-dlg .tmd-toggle.tmd-on{color:var(--accent);border-color:var(--accent);background:color-mix(in oklch,var(--accent) 12%,var(--panel))}
+        .tmd-dlg .tmd-toggle.tmd-on::before{background:currentColor}
+        .tmd-trim-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;min-height:30px;padding:6px 18px 10px;font-size:12px;color:var(--muted)}
+        .tmd-trim-warning{color:var(--accent)}
+        .tmd-trim.tmd-trim-limit{--accent:oklch(72% .19 40)}
+        .tmd-trim-keys{margin-right:auto;font-size:12px;color:var(--muted)}
+        @media(max-width:640px){.tmd-trim-keys{display:none}.tmd-trim-timeline{padding:2px 22px 4px}.tmd-trim-viewer video{height:30vh}.tmd-trim-transport{justify-content:center}.tmd-dlg-foot button{flex:1}}
+    `;
+
     static svg = `
         <g class="download">
             <path d="M7 11l5 5 5-5M12 4v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -264,6 +338,16 @@ class Config {
 
 
 class Utils {
+    static fill(template, params = {}) {
+        return String(template).replace(/\{(\w+)\}/g, (match, key) => params[key] ?? match);
+    }
+
+    // Errors carry a code; the UI shows them in the user's language (Config.language[*].gif.errors).
+    static fail(code, params = {}) {
+        const text = Config.language.en.gif.errors[code] || code;
+        return Object.assign(new Error(Utils.fill(text, params)), { code, params });
+    }
+
     static getCookie(name) {
         let cookies = {};
         document.cookie.split(';').filter(n => n.includes('=')).forEach(n => {
@@ -299,6 +383,8 @@ class StorageManager {
         this.saveHistoryFlag = true;
         this.autoBookmarkFlag = false;
         this.shortcutEnabledFlag = false;
+        this.gifDitherFlag = false;
+        this.gifToleranceFlag = false;
         this.filenamePattern = Config.defaultFilename;
         this.shortcutKey = 'D';
         this.theme = 'light';
@@ -311,6 +397,8 @@ class StorageManager {
         this.saveHistoryFlag = await GM_getValue('save_history', true);
         this.autoBookmarkFlag = await GM_getValue('auto_bookmark', false);
         this.shortcutEnabledFlag = await GM_getValue('shortcut_enabled', false);
+        this.gifDitherFlag = await GM_getValue('gif_dither', false);
+        this.gifToleranceFlag = await GM_getValue('gif_tolerance', false);
         this.filenamePattern = await GM_getValue('filename', Config.defaultFilename);
         this.shortcutKey = await GM_getValue('shortcut_key', 'D');
         this.theme = await GM_getValue('tmd_theme', 'light');
@@ -322,6 +410,8 @@ class StorageManager {
         if (key === 'save_history') this.saveHistoryFlag = value;
         if (key === 'auto_bookmark') this.autoBookmarkFlag = value;
         if (key === 'shortcut_enabled') this.shortcutEnabledFlag = value;
+        if (key === 'gif_dither') this.gifDitherFlag = value;
+        if (key === 'gif_tolerance') this.gifToleranceFlag = value;
         if (key === 'filename') this.filenamePattern = value;
         if (key === 'shortcut_key') this.shortcutKey = value;
         if (key === 'tmd_theme') this.theme = value;
@@ -456,6 +546,7 @@ var __export = (target, all) => {
 __markAsModule(exports);
 __export(exports, {
   GIFEncoder: () => GIFEncoder,
+  lzwEncode: () => lzwEncode_default,
   applyPalette: () => applyPalette,
   default: () => src_default,
   nearestColor: () => nearestColor,
@@ -1275,91 +1366,435 @@ return module.exports;
 };
 const TmdGifenc = createGifenc();
 
-// A bounded pipeline overlaps video decoding with color quantization without changing quality.
-class GifWorkerPool {
+// Frame-coding core shared by the workers and the in-page fallback (serialized into the worker, so it
+// stays self-contained). It maps frames to palette indices and LZW-compresses them; both steps are
+// independent per frame and run in parallel. The diff between frames is sequential and lives in FrameDiff.
+function createGifCore(codec) {
+    // 8×8 Bayer matrix, centred on zero. Ordered dithering is position-stable across frames,
+    // so static areas stay identical and still become transparent in the frame diff.
+    const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+        3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21]
+        .map(v => (v + 0.5) / 64 - 0.5);
+    const lzw = { accum: new Uint8Array(256), htab: new Int32Array(5003), codetab: new Int32Array(5003) };
+    let config = null;
+
+    const pack = palette => Int32Array.from(palette, c => c[0] << 16 | c[1] << 8 | c[2]);
+
+    // Nearest colour per RGB565 cell, resolved from the cell centre (not from whichever pixel came
+    // first) so results never depend on processing order. The last palette entry is reserved for
+    // transparency and is never chosen.
+    function mapper(palette) {
+        const count = palette.length - 1;
+        const R = Int32Array.from(palette, c => c[0]), G = Int32Array.from(palette, c => c[1]), B = Int32Array.from(palette, c => c[2]);
+        const cache = new Int16Array(65536).fill(-1);
+        const error = new Uint32Array(65536);
+        const lookup = key => {
+            const r = (key >> 11) << 3 | 4, g = (key >> 5 & 63) << 2 | 2, b = (key & 31) << 3 | 4;
+            let best = 0, bestDistance = Infinity;
+            for (let i = 0; i < count; i++) {
+                const dr = R[i] - r, dg = G[i] - g, db = B[i] - b;
+                const distance = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+                if (distance < bestDistance) { bestDistance = distance; best = i; }
+            }
+            cache[key] = best;
+            error[key] = bestDistance;
+            return best;
+        };
+        // Returns the mean mapping error, used to detect scene cuts.
+        return (rgba, width, height, out, spread) => {
+            let total = 0;
+            for (let y = 0, p = 0; y < height; y++) {
+                const row = (y & 7) << 3;
+                for (let x = 0; x < width; x++, p++) {
+                    const i = p << 2;
+                    let r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+                    if (spread) {
+                        const d = BAYER[row | x & 7] * spread;
+                        r = Math.min(255, Math.max(0, Math.round(r + d)));
+                        g = Math.min(255, Math.max(0, Math.round(g + d)));
+                        b = Math.min(255, Math.max(0, Math.round(b + d)));
+                    }
+                    const key = (r >> 3) << 11 | (g >> 2) << 5 | b >> 3;
+                    const index = cache[key];
+                    out[p] = index < 0 ? lookup(key) : index;
+                    total += error[key];
+                }
+            }
+            return total / (width * height);
+        };
+    }
+
+    function analyse(buffer, width, height) {
+        const rgba = new Uint8Array(buffer);
+        const indices = new Uint8Array(width * height);
+        if (config.map(rgba, width, height, indices, config.spread) <= config.cut) {
+            return { indices, packed: config.packed, local: null, transparentIndex: config.palette.length - 1 };
+        }
+        // Scene cut: the shared palette fits poorly, so this frame carries its own colour table.
+        const local = codec.quantize(rgba, 255);
+        local.push([0, 0, 0]);
+        mapper(local)(rgba, width, height, indices, config.spread);
+        return { indices, packed: pack(local), local, transparentIndex: local.length - 1 };
+    }
+
+    return {
+        // One palette for the whole clip, from evenly spread sample frames. `baseline` is their mean
+        // mapping error; a frame far above it is treated as a scene cut.
+        buildPalette({ frames, width, height, spread }) {
+            const size = width * height * 4;
+            const all = new Uint8Array(size * frames.length);
+            frames.forEach((buffer, i) => all.set(new Uint8Array(buffer), i * size));
+            const palette = codec.quantize(all, 255);
+            palette.push([0, 0, 0]);
+            const map = mapper(palette), indices = new Uint8Array(width * height);
+            let baseline = 0;
+            for (let i = 0; i < frames.length; i++) baseline += map(all.subarray(i * size, (i + 1) * size), width, height, indices, spread);
+            return { palette, baseline: baseline / frames.length };
+        },
+        configure({ palette, baseline, spread }) {
+            config = { palette, packed: pack(palette), map: mapper(palette), cut: baseline * 2.5 + 200, spread };
+            return true;
+        },
+        mapFrame({ width, height, rgba }) {
+            const { indices, local } = analyse(rgba, width, height);
+            return { indices, local };
+        },
+        lzw({ width, height, pixels }) {
+            return { data: codec.lzwEncode(width, height, new Uint8Array(pixels), 8, undefined, lzw.accum, lzw.htab, lzw.codetab).slice() };
+        }
+    };
+}
+
+// Runs the core in workers (one FIFO per worker, so configuration reaches each worker before its
+// frames) or, when blob workers are blocked, in the page with identical output.
+class GifRunner {
+    static error(message) { return Object.assign(new Error(message), { code: 'GIF_WORKER_ERROR' }); }
+
+    static local() {
+        const core = createGifCore(TmdGifenc);
+        const run = (op, args) => new Promise(resolve => setTimeout(resolve, 0)).then(() => core[op](args));
+        return { local: true, capacity: 2, run, broadcast: run, close() {} };
+    }
+
     static async open() {
-        if (typeof Worker === 'undefined') return null;
-        const pool = new GifWorkerPool();
-        const source = `const codec = (${createGifenc.toString()})();
-            self.onmessage = ({data}) => {
+        if (typeof Worker === 'undefined') return this.local();
+        const source = `const core = (${createGifCore})((${createGifenc})());
+            self.onmessage = ({ data }) => {
                 try {
-                    const rgba = new Uint8Array(data);
-                    const palette = codec.quantize(rgba, 256);
-                    const pixels = codec.applyPalette(rgba, palette);
-                    self.postMessage({ palette, pixels: pixels.buffer }, [pixels.buffer]);
-                } catch(error) { self.postMessage({ error: String(error.message || error) }); }
+                    const result = core[data.op](data.args);
+                    self.postMessage({ result }, result ? [result.data, result.indices].filter(Boolean).map(view => view.buffer) : []);
+                } catch (error) { self.postMessage({ error: String(error && error.message || error) }); }
             };
-            self.postMessage({ready:true});`;
-        pool.url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+            self.postMessage({ ready: true });`;
+        const runner = new GifRunner(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
         try {
-            const count = Math.min(2, Math.max(1, (globalThis.navigator?.hardwareConcurrency || 2) - 1));
-            await Promise.all(Array.from({ length: count }, () => pool.addWorker()));
-            return pool;
+            const count = Math.min(4, Math.max(1, (globalThis.navigator?.hardwareConcurrency || 2) - 1));
+            await Promise.all(Array.from({ length: count }, () => runner.spawn()));
+            return runner;
         } catch {
-            // CSP and older browsers may disallow blob workers. The main-thread path remains available.
-            pool.close();
-            return null;
+            runner.close();
+            return this.local();
         }
     }
 
-    constructor() { this.slots = []; this.closed = false; }
+    constructor(url) { this.url = url; this.slots = []; this.closed = false; }
 
-    static error(message) { return Object.assign(new Error(message), { code: 'GIF_WORKER_ERROR' }); }
+    get capacity() { return this.slots.length * 2; }
 
-    addWorker() {
+    spawn() {
         return new Promise((resolve, reject) => {
-            const worker = new Worker(this.url);
-            const slot = { worker, pending: null, ready: false };
+            const slot = { worker: new Worker(this.url), queue: [], busy: null, failed: false };
             this.slots.push(slot);
-            const timer = setTimeout(() => reject(GifWorkerPool.error('GIF worker startup timed out')), 1500);
-            slot.cancelReady = () => { clearTimeout(timer); reject(GifWorkerPool.error('GIF worker closed')); };
-            worker.onmessage = ({ data }) => {
-                if (data.ready) { clearTimeout(timer); slot.ready = true; resolve(); return; }
-                const pending = slot.pending;
-                if (!pending) return;
-                slot.pending = null;
-                clearTimeout(pending.timer);
-                if (data.error) pending.reject(GifWorkerPool.error(data.error));
-                else pending.resolve({ palette: data.palette, pixels: new Uint8Array(data.pixels) });
+            const timer = setTimeout(() => reject(GifRunner.error('GIF worker startup timed out')), 2000);
+            slot.worker.onmessage = ({ data }) => {
+                if (data.ready) { clearTimeout(timer); resolve(); return; }
+                const job = slot.busy;
+                if (!job) return;
+                slot.busy = null;
+                clearTimeout(job.timer);
+                if (data.error) job.reject(GifRunner.error(data.error)); else job.resolve(data.result);
+                this.pump(slot);
             };
-            worker.onerror = event => {
-                slot.failed = true;
+            slot.worker.onerror = event => {
                 event.preventDefault?.();
                 clearTimeout(timer);
-                const error = GifWorkerPool.error(event.message || 'GIF worker failed');
-                if (!slot.ready) reject(error);
-                if (slot.pending) { clearTimeout(slot.pending.timer); slot.pending.reject(error); slot.pending = null; }
+                const error = GifRunner.error(event.message || 'GIF worker failed');
+                reject(error);
+                this.fail(slot, error);
             };
         });
     }
 
-    encode(rgba) {
-        const slot = this.slots.find(item => !item.pending && !item.failed);
-        if (this.closed || !slot) return Promise.reject(GifWorkerPool.error('GIF worker unavailable'));
-        const job = new Promise((resolve, reject) => {
-            const timer = setTimeout(() => {
-                slot.failed = true;
-                slot.pending = null;
-                reject(GifWorkerPool.error('GIF worker timed out'));
-            }, 30000);
-            slot.pending = { resolve, reject, timer };
-            const pixels = rgba.byteOffset || rgba.byteLength !== rgba.buffer.byteLength ? rgba.slice() : rgba;
-            try { slot.worker.postMessage(pixels.buffer, [pixels.buffer]); }
-            catch (error) { clearTimeout(timer); slot.pending = null; reject(GifWorkerPool.error(error.message)); }
-        });
-        // A later frame can fail before the preceding frame has been flushed.
-        job.catch(() => {});
+    fail(slot, error) {
+        slot.failed = true;
+        slot.worker.terminate();
+        for (const job of [slot.busy, ...slot.queue]) if (job) { clearTimeout(job.timer); job.reject(error); }
+        slot.busy = null;
+        slot.queue = [];
+    }
+
+    pump(slot) {
+        if (slot.busy || slot.failed || !slot.queue.length) return;
+        const job = slot.busy = slot.queue.shift();
+        job.timer = setTimeout(() => this.fail(slot, GifRunner.error('GIF worker timed out')), 60000);
+        try { slot.worker.postMessage({ op: job.op, args: job.args }, job.transfer); }
+        catch (error) { this.fail(slot, GifRunner.error(error.message)); }
+    }
+
+    enqueue(slot, op, args, transfer = []) {
+        if (this.closed || slot.failed) return Promise.reject(GifRunner.error('GIF worker unavailable'));
+        const job = new Promise((resolve, reject) => slot.queue.push({ op, args, transfer, resolve, reject }));
+        job.catch(() => {}); // A later job may fail before the caller awaits it.
+        this.pump(slot);
         return job;
     }
 
+    run(op, args, transfer) {
+        const live = this.slots.filter(slot => !slot.failed);
+        if (!live.length) return Promise.reject(GifRunner.error('GIF worker unavailable'));
+        const load = slot => slot.queue.length + (slot.busy ? 1 : 0);
+        return this.enqueue(live.reduce((a, b) => load(b) < load(a) ? b : a), op, args, transfer);
+    }
+
+    broadcast(op, args) { return Promise.all(this.slots.map(slot => this.enqueue(slot, op, args))); }
+
     close() {
         this.closed = true;
-        for (const slot of this.slots) {
-            if (!slot.ready) slot.cancelReady();
-            if (slot.pending) { clearTimeout(slot.pending.timer); slot.pending.reject(GifWorkerPool.error('GIF worker closed')); slot.pending = null; }
-            slot.worker.terminate();
-        }
+        for (const slot of this.slots) if (!slot.failed) this.fail(slot, GifRunner.error('GIF worker closed'));
         if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+    }
+}
+
+// Captures RGBA frames at given timestamps. Playing the video and grabbing frames in
+// requestVideoFrameCallback decodes sequentially, which is several times faster than one seek per
+// frame (each seek decodes again from the previous keyframe). Seeking remains the exact fallback
+// for browsers without the API, hidden tabs, or when too many frames are dropped.
+class FrameGrabber {
+    constructor(video, canvas) {
+        this.video = video;
+        this.canvas = canvas;
+        this.fast = typeof video.requestVideoFrameCallback === 'function';
+    }
+
+    resize(width, height) {
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.context = this.canvas.getContext('2d', { willReadFrequently: true });
+        if (!this.context) throw Utils.fail('CANVAS_UNAVAILABLE');
+        this.context.imageSmoothingQuality = 'high'; // Reset by every resize.
+    }
+
+    draw() {
+        const { canvas, context } = this;
+        context.drawImage(this.video, 0, 0, canvas.width, canvas.height);
+        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        // Use this userscript realm's typed-array constructor (Tampermonkey sandbox).
+        return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    }
+
+    async seek(time) {
+        const video = this.video;
+        video.pause();
+        if (Math.abs(video.currentTime - time) > 1e-6) {
+            await GifConverter.waitFor(video, 'seeked', () => { video.currentTime = time; });
+        }
+        return this.draw();
+    }
+
+    // Yields { index, rgba } in order; continues by seeking from wherever fast playback gave up.
+    async *frames(times) {
+        let next = 0;
+        if (this.fast && times.length > 2) {
+            try {
+                for await (const item of this.play(times)) { next = item.index + 1; yield item; }
+                return;
+            } catch (error) {
+                if (error.code !== 'GIF_FAST_DECODE') throw error;
+                this.fast = false;
+            }
+        }
+        for (; next < times.length; next++) yield { index: next, rgba: await this.seek(times[next]) };
+    }
+
+    async *play(times) {
+        const video = this.video;
+        const fail = () => Object.assign(new Error('GIF: fast decoding unavailable'), { code: 'GIF_FAST_DECODE' });
+        const limit = 6;
+        const queue = [];
+        let next = 0, frameStep = 0, lastMedia = -1, late = 0, beats = 0; // frameStep: smallest observed source frame interval
+        let finished = false, failure = null, wake = null, handle = 0;
+        const notify = () => { const resolve = wake; wake = null; resolve?.(); };
+        // Assign the presented frame to every pending timestamp it is nearest to.
+        const take = media => {
+            let rgba = null;
+            const step = frameStep || 1 / 30;
+            while (next < times.length && times[next] <= media + step / 2) {
+                if (media !== Infinity && media - times[next] > step * 1.5) late++;
+                queue.push({ index: next++, rgba: rgba ? rgba.slice() : (rgba = this.draw()) });
+            }
+            if (next >= times.length) finished = true;
+        };
+        const resume = () => video.play().catch(() => { failure ??= fail(); notify(); });
+        const onFrame = (now, meta) => {
+            if (finished || failure) return;
+            beats++;
+            const media = meta.mediaTime;
+            if (lastMedia >= 0 && media > lastMedia) frameStep = frameStep ? Math.min(frameStep, media - lastMedia) : media - lastMedia;
+            lastMedia = media;
+            take(media);
+            // Dropped frames: slow down first; if that is not enough, fall back to seeking.
+            if (late > Math.max(3, times.length * 0.05)) {
+                if (video.playbackRate > 1) { video.playbackRate = 1; late = 0; } else failure = fail();
+            }
+            if (finished || failure) video.pause();
+            else {
+                if (queue.length >= limit) video.pause(); // Back-pressure: bounded memory.
+                handle = video.requestVideoFrameCallback(onFrame);
+            }
+            notify();
+        };
+        const onEnded = () => { if (!finished) take(Infinity); notify(); };
+        video.addEventListener('ended', onEnded);
+        try {
+            video.pause();
+            if (Math.abs(video.currentTime - times[0]) > 1e-6) {
+                await GifConverter.waitFor(video, 'seeked', () => { video.currentTime = times[0]; });
+            }
+            take(video.currentTime);
+            video.playbackRate = 2;
+            handle = video.requestVideoFrameCallback(onFrame);
+            await video.play().catch(() => { throw fail(); });
+            while (true) {
+                if (queue.length) {
+                    const item = queue.shift();
+                    if (video.paused && !finished && !failure && queue.length < limit / 2) resume();
+                    yield item;
+                    continue;
+                }
+                if (failure) throw failure;
+                if (finished) return;
+                if (video.paused) resume();
+                const seen = beats;
+                await new Promise(resolve => { wake = resolve; setTimeout(resolve, 1500); });
+                // No frames presented (hidden tab, throttled or culled video): give up on fast mode.
+                if (!queue.length && !finished && !failure && beats === seen) throw fail();
+            }
+        } finally {
+            finished = true;
+            video.removeEventListener('ended', onEnded);
+            video.cancelVideoFrameCallback?.(handle);
+            video.pause();
+            video.playbackRate = 1;
+        }
+    }
+}
+
+// Decides, in frame order, which pixels must be redrawn. It tracks what the viewer actually sees, so
+// in tolerant mode a kept pixel always stays within the tolerance of the current frame and errors
+// cannot accumulate. With tolerance 0 the output is lossless. Unchanged pixels become transparent,
+// the frame is cropped to the changed area, and a frame with no changes is reported as empty.
+class FrameDiff {
+    constructor(width, height, tolerance = 0) {
+        this.width = width;
+        this.height = height;
+        this.shown = null;
+        this.limit = 9 * tolerance * tolerance; // Weighted RGB distance 2·ΔR² + 4·ΔG² + 3·ΔB².
+    }
+
+    apply(indices, colors, transparentIndex) {
+        const { width, height, limit } = this;
+        if (!this.shown) {
+            this.shown = Int32Array.from(indices, index => colors[index]);
+            return { empty: false, x: 0, y: 0, width, height, pixels: indices, transparent: false };
+        }
+        const shown = this.shown;
+        let left = width, top = height, right = -1, bottom = -1;
+        for (let y = 0, p = 0; y < height; y++) {
+            for (let x = 0; x < width; x++, p++) {
+                const color = colors[indices[p]], seen = shown[p];
+                if (color === seen) { indices[p] = transparentIndex; continue; }
+                if (limit) {
+                    const dr = (color >> 16 & 255) - (seen >> 16 & 255);
+                    const dg = (color >> 8 & 255) - (seen >> 8 & 255);
+                    const db = (color & 255) - (seen & 255);
+                    if (2 * dr * dr + 4 * dg * dg + 3 * db * db <= limit) { indices[p] = transparentIndex; continue; }
+                }
+                shown[p] = color;
+                if (x < left) left = x;
+                if (x > right) right = x;
+                if (y < top) top = y;
+                bottom = y;
+            }
+        }
+        if (right < 0) return { empty: true };
+        const w = right - left + 1, h = bottom - top + 1;
+        let pixels = indices;
+        if (w !== width || h !== height) {
+            pixels = new Uint8Array(w * h);
+            for (let y = 0; y < h; y++) {
+                const from = (top + y) * width + left;
+                pixels.set(indices.subarray(from, from + w), y * w);
+            }
+        }
+        return { empty: false, x: left, y: top, width: w, height: h, pixels, transparent: true };
+    }
+}
+
+// Assembles the file from independently encoded frames. A frame with nothing changed only
+// extends the delay of the frame before it (duplicate-frame merging).
+class GifWriter {
+    static u16(value) { return [value & 255, value >> 8 & 255]; }
+    static bits(colors) { return Math.max(1, Math.ceil(Math.log2(colors))); }
+    static pack(palette) { return Int32Array.from(palette, c => c[0] << 16 | c[1] << 8 | c[2]); }
+    static table(palette, bits) {
+        const out = new Uint8Array(3 << bits);
+        palette.forEach((c, i) => out.set([c[0], c[1], c[2]], i * 3));
+        return out;
+    }
+    static frameBytes(frame) {
+        return frame.empty ? 0 : frame.data.length + 19 + (frame.local ? 3 << GifWriter.bits(frame.local.length) : 0);
+    }
+
+    constructor(width, height, palette) {
+        this.parts = [];
+        this.size = 0;
+        this.held = null;
+        const bits = GifWriter.bits(palette.length);
+        this.push(new Uint8Array([71, 73, 70, 56, 57, 97, ...GifWriter.u16(width), ...GifWriter.u16(height), 0xF0 | (bits - 1), 0, 0]));
+        this.push(GifWriter.table(palette, bits));
+        this.push(new Uint8Array([0x21, 0xFF, 11, ...Array.from('NETSCAPE2.0', c => c.charCodeAt(0)), 3, 1, 0, 0, 0]));
+    }
+
+    push(bytes) { this.parts.push(bytes); this.size += bytes.length; }
+
+    get bytes() { return this.size + (this.held ? GifWriter.frameBytes(this.held.frame) : 0); }
+
+    add(frame, delay) {
+        if (frame.empty) {
+            if (this.held) this.held.delay = Math.min(65535, this.held.delay + delay);
+            return;
+        }
+        this.flush();
+        this.held = { frame, delay };
+    }
+
+    flush() {
+        if (!this.held) return;
+        const { frame: f, delay } = this.held;
+        this.held = null;
+        const bits = f.local ? GifWriter.bits(f.local.length) : 0;
+        // Disposal 1 (keep): transparent pixels show the previous frame.
+        this.push(new Uint8Array([0x21, 0xF9, 4, 4 | (f.transparent ? 1 : 0), ...GifWriter.u16(delay), f.transparentIndex, 0,
+            0x2C, ...GifWriter.u16(f.x), ...GifWriter.u16(f.y), ...GifWriter.u16(f.width), ...GifWriter.u16(f.height),
+            f.local ? 0x80 | (bits - 1) : 0]));
+        if (f.local) this.push(GifWriter.table(f.local, bits));
+        this.push(f.data);
+    }
+
+    finish() {
+        this.flush();
+        this.push(new Uint8Array([0x3B]));
+        return new Blob(this.parts, { type: 'image/gif' });
     }
 }
 
@@ -1377,20 +1812,20 @@ class MediaSize {
     }
 
     static format(bytes, estimated = true) {
-        if (!Number.isFinite(bytes) || bytes <= 0) return 'Unknown / 无法预估';
+        if (!Number.isFinite(bytes) || bytes <= 0) return '—';
         return `${estimated ? '≈ ' : ''}${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
     static cancelled() {
-        return Object.assign(new Error('Download cancelled / 已取消下载'), { code: 'GIF_CANCELLED' });
+        return Utils.fail('GIF_CANCELLED');
     }
 
     static async choose(choices, chooseSize, kind) {
-        if (!chooseSize) throw new Error('Size selection unavailable. Refresh X and retry / 大小选择未就绪，请刷新 X 后重试');
+        if (!chooseSize) throw Utils.fail('SIZE_PICKER_UNAVAILABLE');
         const id = await chooseSize({ kind, choices });
         if (id == null) throw this.cancelled();
         const chosen = choices.find(choice => choice.id === id);
-        if (!chosen) throw new Error('Invalid size option / 无效的大小选项');
+        if (!chosen) throw Utils.fail('INVALID_SIZE_OPTION');
         return chosen;
     }
 
@@ -1422,12 +1857,16 @@ class MediaSize {
 }
 
 // GIF encoding runs locally; media is never sent to a conversion service.
+// Pipeline: one shared palette (local tables only at scene cuts) → frames decoded by playback →
+// per-frame diff, crop and LZW in parallel workers → duplicate frames merged by the writer.
 class GifConverter {
     static outputs = new WeakMap();
     static fps = 15;
     static maxSide = 640;
     static maxSeconds = 120;
     static maxBytes = 100 * 1024 * 1024;
+    static ditherSpread = 20;
+    static diffTolerance = 12; // Per-channel equivalent; used only when tolerant diff is on.
     static tail = Promise.resolve();
 
     static convert(url, progress, options = {}) {
@@ -1444,10 +1883,10 @@ class GifConverter {
                 video.removeEventListener('error', failed);
             };
             const done = () => { cleanup(); resolve(); };
-            const failed = () => { cleanup(); reject(new Error('GIF: video decoding failed / 视频解码失败')); };
+            const failed = () => { cleanup(); reject(Utils.fail('DECODE_FAILED')); };
             const timer = setTimeout(() => {
                 cleanup();
-                reject(new Error('GIF: video decoding timed out / 视频解码超时'));
+                reject(Utils.fail('DECODE_TIMEOUT'));
             }, 30000);
             video.addEventListener(event, done, { once: true });
             video.addEventListener('error', failed, { once: true });
@@ -1457,17 +1896,17 @@ class GifConverter {
 
     static validateDuration(duration, maxSeconds = this.maxSeconds) {
         if (!Number.isFinite(duration) || duration <= 0) {
-            throw new Error('GIF: invalid video duration / 无法读取视频时长');
+            throw Utils.fail('INVALID_DURATION');
         }
         if (duration > maxSeconds) {
-            throw new Error(`GIF: exceeds ${maxSeconds}s conversion limit / 仅支持 ${maxSeconds} 秒以内的视频`);
+            throw Utils.fail('TOO_LONG', { n: maxSeconds });
         }
     }
 
     static validateRange(range, duration, maxSeconds) {
         if (!range || !Number.isFinite(range.start) || !Number.isFinite(range.end) ||
             range.start < 0 || range.end > duration || range.end <= range.start) {
-            throw new Error('GIF: invalid trim range / 裁剪起止时间无效');
+            throw Utils.fail('INVALID_RANGE');
         }
         if (range.end - range.start > maxSeconds + 1e-8) {
             this.validateDuration(range.end - range.start, maxSeconds);
@@ -1497,43 +1936,45 @@ class GifConverter {
         }));
     }
 
-    static async captureFrame(video, canvas, context, time) {
-        if (Math.abs(video.currentTime - time) > 0.000001) {
-            await this.waitFor(video, 'seeked', () => { video.currentTime = time; });
-        }
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        // Use this userscript realm's typed-array constructor (Tampermonkey sandbox).
-        return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-    }
-
-    static async writeFrame(video, canvas, context, encoder, time, delay, pool = null) {
-        const rgba = await this.captureFrame(video, canvas, context, time);
-        let palette, pixels;
-        if (pool) ({ palette, pixels } = await pool.encode(rgba));
-        else { palette = TmdGifenc.quantize(rgba, 256); pixels = TmdGifenc.applyPalette(rgba, palette); }
-        encoder.writeFrame(pixels, canvas.width, canvas.height, { palette, delay, repeat: 0 });
-        await new Promise(resolve => setTimeout(resolve, 0));
-    }
-
-    static async encode(url, progress = () => {}, options = {}) {
-        progress('GIF ↓');
+    static async fetchSource(url) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 90000);
         let source;
         try {
             const response = await fetch(url, { signal: controller.signal, credentials: 'omit' });
-            if (!response.ok) throw new Error(`GIF: HTTP ${response.status}`);
+            if (!response.ok) throw Utils.fail('HTTP', { status: response.status });
             if (Number(response.headers.get('content-length')) > this.maxBytes) {
-                throw new Error('GIF: source exceeds 100 MB / 源文件超过 100 MB');
+                throw Utils.fail('SOURCE_TOO_LARGE');
             }
             source = await response.blob();
-            if (source.size > this.maxBytes) throw new Error('GIF: source exceeds 100 MB / 源文件超过 100 MB');
+        } catch (error) {
+            // CORS or network-layer failure: retry through the userscript manager.
+            if (error?.name !== 'TypeError') throw error;
+            source = await DownloadQueue.fetchBlob(url);
         } finally { clearTimeout(timer); }
+        if (source.size > this.maxBytes) throw Utils.fail('SOURCE_TOO_LARGE');
+        return source;
+    }
+
+    // Timestamps sample the clip evenly; delays are rounded cumulatively to GIF's 10 ms units so
+    // the total length stays exact.
+    static plan(range, clipDuration, fps) {
+        const count = Math.max(1, Math.ceil(clipDuration * fps));
+        const times = [], delays = [];
+        for (let k = 0; k < count; k++) {
+            times.push(range.start + k * clipDuration / count);
+            delays.push(Math.max(2, Math.round((k + 1) * clipDuration * 100 / count) - Math.round(k * clipDuration * 100 / count)));
+        }
+        return { times, delays };
+    }
+
+    static async encode(url, progress = () => {}, options = {}) {
+        progress('GIF ↓');
+        const source = await this.fetchSource(url);
 
         const signature = await source.slice(0, 6).text();
         if (signature === 'GIF87a' || signature === 'GIF89a') {
-            if (options.requireVideo) throw new Error('GIF: expected a video source / 需要视频源文件');
+            if (options.requireVideo) throw Utils.fail('NEED_VIDEO');
             progress('GIF 100%');
             const original = new Blob([source], { type: 'image/gif' });
             this.outputs.set(original, { native: true });
@@ -1543,133 +1984,166 @@ class GifConverter {
         const sourceUrl = URL.createObjectURL(source);
         const video = document.createElement('video');
         const canvas = document.createElement('canvas');
-        let pool = null;
+        let runner = null;
         video.muted = true;
         video.playsInline = true;
         video.preload = 'auto';
-        video.style.cssText = 'position:fixed;left:-10000px;width:1px;height:1px;pointer-events:none';
+        // Kept inside the viewport (not off-screen) so the browser keeps presenting frames.
+        video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
         document.body.appendChild(video);
         try {
             await this.waitFor(video, 'loadeddata', () => { video.src = sourceUrl; video.load(); });
             const duration = video.duration;
             if (!Number.isFinite(duration) || duration <= 0 || !video.videoWidth || !video.videoHeight) {
-                throw new Error('GIF: invalid video metadata / 无效的视频信息');
+                throw Utils.fail('INVALID_METADATA');
             }
             const maxSeconds = options.maxSeconds ?? this.maxSeconds;
             let range = options.range || { start: 0, end: duration };
             if (!options.range && duration > maxSeconds && options.editRange) {
                 progress('GIF ✂');
-                range = await options.editRange({ url: sourceUrl, duration, maxSeconds });
+                range = await options.editRange({ url: sourceUrl, duration, maxSeconds,
+                    settings: { dither: Boolean(options.dither), tolerance: Boolean(options.tolerance) } });
                 if (!range) {
-                    const error = new Error('GIF conversion cancelled / 已取消 GIF 转换');
-                    error.code = 'GIF_CANCELLED';
-                    throw error;
+                    throw Utils.fail('GIF_CANCELLED');
                 }
             }
             this.validateRange(range, duration, maxSeconds);
             const clipDuration = Math.min(range.end - range.start, maxSeconds);
             const profiles = this.profiles(video);
             let profile = options.profileId ? profiles.find(item => item.id === options.profileId) : profiles[0];
-            if (!profile) throw new Error('Invalid GIF profile / 无效的 GIF 档位');
-            let sizeChosen = false;
-            pool = await GifWorkerPool.open();
-            const prepareCanvas = current => {
-                canvas.width = current.width;
-                canvas.height = current.height;
-                const context = canvas.getContext('2d', { willReadFrequently: true });
-                if (!context) throw new Error('GIF: Canvas unavailable');
-                return context;
+            if (!profile) throw Utils.fail('INVALID_PROFILE');
+            // Options chosen in the trim editor travel with the range, so re-conversions keep them.
+            const settings = { dither: Boolean(options.dither), tolerance: Boolean(options.tolerance), ...range.settings };
+            const spread = settings.dither ? this.ditherSpread : 0;
+            const tolerance = settings.tolerance ? this.diffTolerance : 0;
+            const grabber = new FrameGrabber(video, canvas);
+            const prepared = new Map();
+            runner = await GifRunner.open();
+
+            // Map (parallel) → diff against what is on screen (sequential, cheap) → LZW (parallel).
+            const encoder = (palette, width, height) => {
+                const diff = new FrameDiff(width, height, tolerance);
+                const shared = GifWriter.pack(palette);
+                return mapped => {
+                    const table = mapped.local || palette;
+                    const transparentIndex = table.length - 1;
+                    const frame = diff.apply(new Uint8Array(mapped.indices), mapped.local ? GifWriter.pack(mapped.local) : shared, transparentIndex);
+                    if (frame.empty) return Promise.resolve(frame);
+                    const { pixels, ...rest } = frame;
+                    return runner.run('lzw', { width: frame.width, height: frame.height, pixels: pixels.buffer }, [pixels.buffer])
+                        .then(({ data }) => ({ ...rest, local: mapped.local, transparentIndex, data }));
+                };
             };
-            const estimateProfile = async current => {
-                const context = prepareCanvas(current);
-                const sample = TmdGifenc.GIFEncoder();
-                const frameCount = Math.max(1, Math.ceil(clipDuration * current.fps));
-                const sampleCount = Math.min(6, frameCount);
-                // Encode spread-out sample frames; GIF size depends on image complexity, not MP4 bitrate.
-                for (let i = 0; i < sampleCount; i++) {
-                    const frame = sampleCount === 1 ? 0 : Math.round(i * (frameCount - 1) / (sampleCount - 1));
-                    try {
-                        await this.writeFrame(video, canvas, context, sample, range.start + frame * clipDuration / frameCount, 70, pool);
-                    } catch (error) {
-                        if (error.code !== 'GIF_WORKER_ERROR' || !pool) throw error;
-                        pool.close(); pool = null;
-                        return estimateProfile(current);
-                    }
+            const mapFrame = (rgba, width, height) => runner.run('mapFrame', { width, height, rgba: rgba.buffer }, [rgba.buffer]);
+
+            // Shared palette plus a size estimate from evenly spread pairs of consecutive frames
+            // (a full first frame and a diffed second frame, which is what most frames cost).
+            const prepare = async current => {
+                if (prepared.has(current.id)) return prepared.get(current.id);
+                const { width, height } = current;
+                const { times } = this.plan(range, clipDuration, current.fps);
+                grabber.resize(width, height);
+                const samples = Math.min(8, times.length);
+                const picks = [...new Set(Array.from({ length: samples }, (_, i) =>
+                    samples === 1 ? 0 : Math.round(i * (times.length - 1) / (samples - 1))))];
+                const pairs = [];
+                for (const k of picks) {
+                    const first = await grabber.seek(times[k]);
+                    pairs.push([first, k + 1 < times.length ? await grabber.seek(times[k + 1]) : null]);
                 }
-                sample.finish();
-                return Math.ceil(sample.bytesView().byteLength / sampleCount * frameCount);
+                const firsts = pairs.map(([first]) => first.slice().buffer);
+                const { palette, baseline } = await runner.run('buildPalette', { frames: firsts, width, height, spread }, firsts);
+                await runner.broadcast('configure', { palette, baseline, spread });
+                const costs = await Promise.all(pairs.map(async ([first, second]) => {
+                    const a = mapFrame(first, width, height), b = second && mapFrame(second, width, height);
+                    const encode = encoder(palette, width, height);
+                    const full = GifWriter.frameBytes(await encode(await a));
+                    return [full, b ? GifWriter.frameBytes(await encode(await b)) : null];
+                }));
+                const full = costs.reduce((sum, [a]) => sum + a, 0) / costs.length;
+                const diffed = costs.filter(([, b]) => b != null);
+                const diff = diffed.length ? diffed.reduce((sum, [, b]) => sum + b, 0) / diffed.length : full;
+                const result = { palette, baseline, estimate: Math.ceil(800 + 3 * 256 + full + diff * (times.length - 1)) };
+                prepared.set(current.id, result);
+                return result;
             };
+
+            const render = async current => {
+                const { palette, baseline } = await prepare(current);
+                await runner.broadcast('configure', { palette, baseline, spread });
+                const { width, height } = current;
+                const { times, delays } = this.plan(range, clipDuration, current.fps);
+                grabber.resize(width, height);
+                const writer = new GifWriter(width, height, palette);
+                const encode = encoder(palette, width, height);
+                const mapping = [], encoding = [];
+                let done = 0;
+                const write = async () => {
+                    const { index, job } = encoding.shift();
+                    writer.add(await job, delays[index]);
+                    if (writer.bytes > this.maxBytes) throw Utils.fail('OUTPUT_TOO_LARGE');
+                    progress(`GIF ${Math.round(++done / times.length * 100)}%`);
+                };
+                const diff = async () => {
+                    const { index, job } = mapping.shift();
+                    encoding.push({ index, job: encode(await job) });
+                    if (encoding.length >= runner.capacity) await write();
+                };
+                try {
+                    for await (const { index, rgba } of grabber.frames(times)) {
+                        mapping.push({ index, job: mapFrame(rgba, width, height) });
+                        if (mapping.length >= runner.capacity) await diff();
+                    }
+                    while (mapping.length) await diff();
+                    while (encoding.length) await write();
+                } finally {
+                    for (const item of [...mapping, ...encoding]) item.job.catch(() => {});
+                }
+                return writer.finish();
+            };
+
+            // A failing worker (CSP, crash, timeout) falls back to the in-page coder; output is identical.
+            const run = async task => {
+                try { return await task(); }
+                catch (error) {
+                    if (error?.code !== 'GIF_WORKER_ERROR' || runner.local) throw error;
+                    runner.close();
+                    runner = GifRunner.local();
+                    return task();
+                }
+            };
+            const estimate = async current => (await run(() => prepare(current))).estimate;
             const measuredChoices = async (largestBytes, largestExact = false) => {
                 const choices = this.sizeChoices(profiles, largestBytes, clipDuration, largestExact);
-                // Resizing changes compression efficiency: measure each tier rather than scaling by pixel count.
                 for (let i = 1; i < choices.length; i++) {
                     progress(`GIF ≈ ${i + 1}/${choices.length}`);
-                    choices[i].bytes = await estimateProfile(profiles[i]);
+                    choices[i].bytes = await estimate(profiles[i]);
                 }
                 return choices;
             };
+
+            let sizeChosen = false;
             if (options.chooseSize && !options.profileId) {
                 progress('GIF ≈');
-                const estimate = await estimateProfile(profile);
-                progress(`GIF ${MediaSize.format(estimate)}`);
-                if (estimate > MediaSize.threshold) {
-                    profile = await MediaSize.choose(await measuredChoices(estimate), options.chooseSize, 'GIF');
+                const bytes = await estimate(profile);
+                progress(`GIF ${MediaSize.format(bytes)}`);
+                if (bytes > MediaSize.threshold) {
+                    profile = await MediaSize.choose(await measuredChoices(bytes), options.chooseSize, 'GIF');
                     sizeChosen = true;
                 }
             }
-            const render = async current => {
-                const context = prepareCanvas(current);
-                const encoder = TmdGifenc.GIFEncoder();
-                const count = Math.max(1, Math.ceil(clipDuration * current.fps));
-                const pending = [];
-                const flush = async () => {
-                    const item = pending.shift();
-                    const { pixels, palette } = await item.job;
-                    encoder.writeFrame(pixels, canvas.width, canvas.height, { palette, delay: item.delay, repeat: 0 });
-                    if (encoder.bytesView().byteLength > this.maxBytes) throw new Error('GIF: output exceeds 100 MB / GIF 文件超过 100 MB');
-                    progress(`GIF ${Math.round((item.frame + 1) / count * 100)}%`);
-                };
-                try {
-                    // Evenly sample the selected clip. Round cumulative timing to GIF's 10 ms units.
-                    for (let frame = 0; frame < count; frame++) {
-                        const start = Math.round(frame * clipDuration * 100 / count);
-                        const end = Math.round((frame + 1) * clipDuration * 100 / count);
-                        const time = range.start + frame * clipDuration / count;
-                        const delay = Math.max(2, end - start) * 10;
-                        if (pool) {
-                            const rgba = await this.captureFrame(video, canvas, context, time);
-                            pending.push({ frame, delay, job: pool.encode(rgba) });
-                            if (pending.length >= pool.slots.length) await flush();
-                            continue;
-                        }
-                        await this.writeFrame(video, canvas, context, encoder, time, delay);
-                        if (encoder.bytesView().byteLength > this.maxBytes) {
-                            throw new Error('GIF: output exceeds 100 MB / GIF 文件超过 100 MB');
-                        }
-                        progress(`GIF ${Math.round((frame + 1) / count * 100)}%`);
-                    }
-                    while (pending.length) await flush();
-                } catch (error) {
-                    if (pool) { pool.close(); pool = null; }
-                    await Promise.allSettled(pending.map(item => item.job));
-                    if (error.code === 'GIF_WORKER_ERROR') return render(current);
-                    throw error;
-                }
-                encoder.finish();
-                return new Blob([encoder.bytesView()], { type: 'image/gif' });
-            };
-            let result = await render(profile);
+            let result = await run(() => render(profile));
             // A sample can underestimate a changing scene. Offer sizes before download in that case too.
             if (!sizeChosen && options.chooseSize && !options.profileId && result.size > MediaSize.threshold) {
                 profile = await MediaSize.choose(await measuredChoices(result.size, true), options.chooseSize, 'GIF');
                 sizeChosen = true;
-                if (profile.id !== profiles[0].id) result = await render(profile);
+                if (profile.id !== profiles[0].id) result = await run(() => render(profile));
             }
             if (sizeChosen || options.sizeApproved) MediaSize.approvedGifs.add(result);
             this.outputs.set(result, { range: { ...range }, profiles });
             return result;
         } finally {
-            pool?.close();
+            runner?.close();
             video.pause();
             video.removeAttribute('src');
             video.load();
@@ -1714,7 +2188,7 @@ class DownloadQueue {
             if (task.videoOptions) {
                 task.onprogress?.('MP4 ≈');
                 const choices = await MediaSize.videoChoices(task.videoOptions.variants, task.videoOptions.duration);
-                if (!choices.length) throw new Error('No MP4 source available / 未找到 MP4 视频源');
+                if (!choices.length) throw Utils.fail('NO_MP4');
                 let selected = choices[0];
                 if (choices.some(choice => choice.bytes > MediaSize.threshold) || (choices.length > 1 && choices.some(choice => choice.bytes == null))) {
                     selected = await MediaSize.choose(choices, task.videoOptions.chooseSize, 'MP4');
@@ -1733,7 +2207,7 @@ class DownloadQueue {
                     const metadata = GifConverter.outputs.get(blob);
                     const choices = metadata?.profiles
                         ? GifConverter.sizeChoices(metadata.profiles, blob.size, metadata.range.end - metadata.range.start, true)
-                        : [{ id: 'original', bytes: blob.size, estimated: false, detail: 'Original GIF / 原始 GIF' }];
+                        : [{ id: 'original', bytes: blob.size, estimated: false, detail: '', original: true }];
                     const picker = task.gifOptions?.chooseSize || this.chooseSize;
                     const selected = await MediaSize.choose(choices, picker && (details => picker({ ...details, name })), 'GIF');
                     if (metadata?.profiles && selected.id !== metadata.profiles[0].id) {
@@ -1751,7 +2225,7 @@ class DownloadQueue {
             for (let attempt = 0; attempt < 3; attempt++) {
                 try {
                     if (!objectUrl) {
-                        const blob = await this.fetchBlob(url);
+                        const blob = await DownloadQueue.fetchBlob(url);
                         bytes = blob.size;
                         estimatedBytes = false;
                         objectUrl = URL.createObjectURL(blob);
@@ -1778,13 +2252,13 @@ class DownloadQueue {
         } catch (error) { console.error('[TMD] Download callback failed', error); }
     }
 
-    fetchBlob(url) {
+    static fetchBlob(url) {
         return new Promise((resolve, reject) => {
             GM_xmlhttpRequest({
                 method: 'GET', url, responseType: 'blob', timeout: 120000,
                 onload: response => {
                     if (response.status < 200 || response.status >= 300 || !(response.response instanceof Blob)) {
-                        reject(new Error(`Media download failed: HTTP ${response.status}`));
+                        reject(Utils.fail('HTTP', { status: response.status }));
                     } else resolve(response.response);
                 },
                 onerror: reject, ontimeout: reject, onabort: reject
@@ -1805,24 +2279,41 @@ class DownloadQueue {
 }
 
 
-// Keep timeline constraints identical for pointer, keyboard, and numeric edits.
+// One range model for pointer, keyboard, numeric and I/O edits.
 class GifTrimRange {
     static adjust(range, part, value, duration, maxSeconds) {
         const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
-        const minimum = Math.min(0.01, duration);
+        const min = Math.min(0.01, duration);
+        const over = (s, e) => e - s > maxSeconds + 1e-8;
         let { start, end } = range;
+        if (!Number.isFinite(value)) return { start, end, limited: false };
+        const length = end - start;
         let limited = false;
-        if (!Number.isFinite(value)) return { start, end, limited };
-        if (part === 'start') {
-            limited = end - value > maxSeconds + 1e-8;
-            start = clamp(value, Math.max(0, end - maxSeconds), end - minimum);
-        } else if (part === 'end') {
-            limited = value - start > maxSeconds + 1e-8;
-            end = clamp(value, start + minimum, Math.min(duration, start + maxSeconds));
-        } else if (part === 'move') {
-            const length = end - start;
-            start = clamp(value, 0, duration - length);
-            end = start + length;
+        switch (part) {
+            case 'start': // Drag the In grip: never pushes Out.
+                limited = over(value, end);
+                start = clamp(value, Math.max(0, end - maxSeconds), end - min);
+                break;
+            case 'end':
+                limited = over(start, value);
+                end = clamp(value, start + min, Math.min(duration, start + maxSeconds));
+                break;
+            case 'move':
+                start = clamp(value, 0, duration - length);
+                end = start + length;
+                break;
+            case 'in': // Mark In (I / numeric): Out follows when it would become invalid.
+                start = clamp(value, 0, duration - min);
+                if (end <= start + min) end = Math.min(duration, start + length);
+                limited = over(start, end);
+                end = clamp(end, start + min, Math.min(duration, start + maxSeconds));
+                break;
+            case 'out':
+                end = clamp(value, min, duration);
+                if (start >= end - min) start = Math.max(0, end - length);
+                limited = over(start, end);
+                start = clamp(start, Math.max(0, end - maxSeconds), end - min);
+                break;
         }
         return { start, end, limited };
     }
@@ -1831,13 +2322,24 @@ class GifTrimRange {
 class UIManager {
     static dialogTail = Promise.resolve();
 
+    // GIF and size-picker strings, following the language setting like the rest of the UI.
+    t(key, params = {}) {
+        const pick = language => key.split('.').reduce((node, part) => node?.[part], language?.gif);
+        return Utils.fill(pick(this.getLang()) ?? pick(Config.language.en) ?? key, params);
+    }
+
+    errorText(error) {
+        if (error?.code && (Config.language.en.gif.errors[error.code])) return this.t(`errors.${error.code}`, error.params);
+        return error?.message || error?.error || this.t('errors.CONVERT_FAILED');
+    }
+
     constructor(app) {
         this.app = app;
         this.lang = Config.language[document.documentElement.lang] || Config.language.en;
     }
 
     injectCSS() {
-        document.head.insertAdjacentHTML('beforeend', `<style>${Config.media_btn_css}${Config.modal_structure_css}${Config.history_log_css}${Config.settings_form_css}</style>`);
+        document.head.insertAdjacentHTML('beforeend', `<style>${Config.media_btn_css}${Config.modal_structure_css}${Config.history_log_css}${Config.settings_form_css}${Config.dialog_css}</style>`);
     }
 
     setButtonStatus(btn, css, title) {
@@ -1853,12 +2355,10 @@ class UIManager {
     addGifButton(downloadButton, run) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = document.documentElement.lang.startsWith('zh') ? '转 GIF' : 'GIF';
+        button.textContent = this.t('button');
         button.className = 'tmd-down tmd-gif download';
         if (downloadButton.classList.contains('tmd-media')) button.classList.add('tmd-media');
-        button.title = document.documentElement.lang.startsWith('zh')
-            ? '视频转 GIF（最多 15 秒，长视频可裁剪，无声音）' : 'Convert video to GIF (up to 15 seconds; trim longer videos; no audio)';
-        button.title += ` · v${Config.version}`;
+        button.title = `${this.t('button_title', { n: 15 })} · v${Config.version}`;
         button.dataset.tmdVersion = Config.version;
         button.setAttribute('aria-label', button.title);
         button.onclick = event => {
@@ -1890,53 +2390,35 @@ class UIManager {
         return this.withDialog(() => this.renderMediaSize(details));
     }
 
+    static closeIcon = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
     renderMediaSize({ kind, choices, name = '' }) {
-        const zh = document.documentElement.lang.startsWith('zh');
-        const label = (cn, en) => zh ? cn : en;
+        const t = (key, params) => this.t(key, params);
+        const single = choices.length === 1;
+        const title = t('size_title', { kind });
+        const lead = single ? t('size_lead_single')
+            : t('size_lead');
+        const note = kind === 'GIF' && single
+            ? t('size_note_gif_single')
+            : kind === 'GIF'
+                ? t('size_note_gif')
+                : single ? t('size_note_mp4_single')
+                    : t('size_note_mp4');
+        const action = single ? t('size_download_original')
+            : kind === 'GIF' ? t('size_convert') : t('size_download');
         return new Promise((resolve, reject) => {
             const previousFocus = document.activeElement;
             const dialog = document.createElement('dialog');
-            dialog.className = 'tmd-size-dialog';
-            dialog.setAttribute('aria-label', label(`选择 ${kind} 文件大小`, `Choose ${kind} file size`));
-            dialog.innerHTML = `<style>
-                .tmd-size-dialog{box-sizing:border-box;width:min(520px,94vw);max-height:90vh;overflow:auto;padding:24px;border:1px solid #64748b;border-radius:16px;background:oklch(21% .028 255);color:#f8fafc;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
-                .tmd-size-dialog::backdrop{background:#000b}
-                .tmd-size-dialog h2{font-size:22px;margin:0 0 8px}
-                .tmd-size-dialog p{margin:8px 0;color:#cbd5e1}
-                .tmd-size-dialog .tmd-size-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-                .tmd-size-dialog .tmd-size-choices{display:grid;gap:10px;margin:18px 0}
-                .tmd-size-dialog .tmd-size-option{display:grid;grid-template-columns:20px 1fr auto;gap:4px 10px;padding:14px;border:1px solid #64748b;border-radius:8px;cursor:pointer}
-                .tmd-size-dialog .tmd-size-option:has(input:checked){border:2px solid #5eead4;padding:13px;background:#064e3b}
-                .tmd-size-dialog .tmd-size-option:hover{border-color:#5eead4}
-                .tmd-size-dialog input{accent-color:#5eead4;margin:4px 0;align-self:start}
-                .tmd-size-dialog .tmd-size-value{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-                .tmd-size-dialog .tmd-size-detail{grid-column:2 / 4;font-size:13px;color:#cbd5e1}
-                .tmd-size-dialog .tmd-size-note{font-size:13px}
-                .tmd-size-dialog .tmd-size-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
-                .tmd-size-dialog button{padding:10px 16px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#fff;font:inherit;cursor:pointer}
-                .tmd-size-dialog button[data-action=confirm]{background:#065f46;border-color:#5eead4}
-                .tmd-size-dialog :focus-visible{outline:2px solid #fff;outline-offset:3px}
-                @media(max-width:480px){.tmd-size-dialog{padding:18px}.tmd-size-dialog .tmd-size-option{padding:10px;gap:4px 8px}.tmd-size-dialog .tmd-size-option:has(input:checked){padding:9px}}
-            </style>
-            <h2>${label(`选择 ${kind} 文件大小`, `Choose ${kind} file size`)}</h2>
-            <p>${choices.length === 1 ? label('已确认文件超过 10 MB，请选择下载或取消。', 'The file exceeds 10 MB. Confirm the download or cancel.') : label('较大文件可选择更小档位，默认保留最大档。', 'Choose a smaller size if needed. The largest option is selected by default.')}</p>
-            <p class="tmd-size-name"></p>
-            <div class="tmd-size-choices"></div>
-            <p class="tmd-size-note"></p>
-            <div class="tmd-size-actions"><button type="button" data-action="cancel">${label('取消', 'Cancel')}</button><button type="button" data-action="confirm">${choices.length === 1 ? label('下载原文件', 'Download original') : kind === 'GIF' ? label('转换并下载', 'Convert & download') : label('下载所选档位', 'Download selection')}</button></div>`;
+            dialog.className = 'tmd-dlg tmd-size';
+            dialog.setAttribute('aria-label', title);
+            dialog.innerHTML = `
+                <header class="tmd-dlg-head"><h2>${title}</h2><button type="button" class="tmd-x" data-action="cancel" aria-label="${t('close')}">${UIManager.closeIcon}</button></header>
+                <div class="tmd-size-body"><p>${lead}</p><p class="tmd-size-name"></p><div class="tmd-size-choices" role="radiogroup"></div><p class="tmd-size-note">${note}</p></div>
+                <footer class="tmd-dlg-foot"><button type="button" data-action="cancel">${t('cancel')}</button><button type="button" data-action="confirm" class="tmd-primary" autofocus>${action}</button></footer>`;
             const filename = dialog.querySelector('.tmd-size-name');
-            filename.textContent = name;
-            filename.title = name;
-            dialog.querySelector('.tmd-size-note').textContent = kind === 'GIF' && choices.length === 1
-                ? label('此原始 GIF 超过 10 MB。确认后按原文件保存，或取消下载。', 'This original GIF exceeds 10 MB. Confirm to keep the original file, or cancel.')
-                : kind === 'GIF'
-                ? label('≈ 为预估大小，实际结果随画面变化。小档会降低分辨率或帧率，时长不变。', '≈ means estimated size; the result depends on the images. Smaller options reduce resolution or frame rate, keeping the same duration.')
-                : choices.length === 1
-                    ? label('此视频仅提供一个 MP4 版本，暂无更小档位。', 'Only one MP4 version is available for this video.')
-                    : label('较小档位可能降低清晰度。≈ 为按码率估算，实际大小可能不同。', 'Smaller options may reduce resolution. ≈ is a bitrate estimate; actual size may differ.');
+            filename.textContent = filename.title = name;
             let chosen = choices[0]?.id;
-            for (let i = 0; i < choices.length; i++) {
-                const choice = choices[i];
+            choices.forEach((choice, i) => {
                 const option = document.createElement('label');
                 option.className = 'tmd-size-option';
                 option.innerHTML = '<input type="radio" name="tmd-file-size"><strong></strong><span class="tmd-size-value"></span><span class="tmd-size-detail"></span>';
@@ -1944,12 +2426,12 @@ class UIManager {
                 radio.value = choice.id;
                 radio.checked = i === 0;
                 radio.onchange = () => { if (radio.checked) chosen = choice.id; };
-                const tier = i === 0 ? label('大 · 默认', 'Large · Default') : i === choices.length - 1 ? label('小', 'Small') : label('中', 'Medium');
-                option.querySelector('strong').textContent = tier;
-                option.querySelector('.tmd-size-value').textContent = choice.bytes == null ? label('无法预估', 'Unknown size') : MediaSize.format(choice.bytes, choice.estimated);
-                option.querySelector('.tmd-size-detail').textContent = choice.detail;
+                option.querySelector('strong').textContent = i === 0 ? t('tier_large')
+                    : i === choices.length - 1 ? t('tier_small') : t('tier_medium');
+                option.querySelector('.tmd-size-value').textContent = choice.bytes == null ? t('size_unknown') : MediaSize.format(choice.bytes, choice.estimated);
+                option.querySelector('.tmd-size-detail').textContent = choice.original ? t('original_gif') : choice.detail;
                 dialog.querySelector('.tmd-size-choices').appendChild(option);
-            }
+            });
             let settled = false;
             const finish = (value, error) => {
                 if (settled) return;
@@ -1960,7 +2442,7 @@ class UIManager {
                 if (error) reject(error); else resolve(value);
             };
             dialog.querySelector('[data-action=confirm]').onclick = () => finish(chosen);
-            dialog.querySelector('[data-action=cancel]').onclick = () => finish(null);
+            dialog.querySelectorAll('[data-action=cancel]').forEach(button => { button.onclick = () => finish(null); });
             dialog.oncancel = event => { event.preventDefault(); finish(null); };
             dialog.onclose = () => finish(null);
             document.body.appendChild(dialog);
@@ -1972,228 +2454,290 @@ class UIManager {
         return this.withDialog(() => this.renderGifRange(source));
     }
 
-    renderGifRange({ url, duration, maxSeconds }) {
-        const zh = document.documentElement.lang.startsWith('zh');
-        const label = (cn, en) => zh ? cn : en;
+    renderGifRange({ url, duration, maxSeconds, settings = {} }) {
+        const t = (key, params) => this.t(key, params);
+        const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+        const fmt = t => {
+            t = Math.max(0, t);
+            const m = Math.floor(t / 60);
+            return `${String(m).padStart(2, '0')}:${(t - m * 60).toFixed(2).padStart(5, '0')}`;
+        };
+        const pct = t => `${t / duration * 100}%`;
+        // Ruler: roughly eight labelled ticks, whatever the source length.
+        const tickStep = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60].find(s => duration / s <= 8) ?? 120;
+        const tickLabel = t => duration >= 60 ? fmt(t).slice(0, 5) : `${tickStep < 1 ? t.toFixed(tickStep < 0.5 ? 2 : 1) : Math.round(t)}s`;
+        const ticks = Array.from({ length: Math.floor(duration / tickStep + 1e-6) + 1 }, (_, i) => i * tickStep);
+        const svg = d => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${d}</svg>`;
+        const stroke = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+        const ICON = {
+            play: svg('<path d="M8 5v14l11-7z" fill="currentColor"/>'),
+            pause: svg('<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>'),
+            toIn: svg('<path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor"/>'),
+            toOut: svg('<path d="M16 5h2v14h-2zM5 5v14l10-7z" fill="currentColor"/>'),
+            back: svg(`<path d="M15 6l-6 6 6 6" ${stroke}/>`),
+            fwd: svg(`<path d="M9 6l6 6-6 6" ${stroke}/>`),
+            loop: svg(`<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4" ${stroke}/>`)
+        };
+        const tool = (cmd, icon, tip, extra = '') => `<button type="button" data-cmd="${cmd}" title="${tip}" aria-label="${tip}" ${extra}>${icon}</button>`;
+
         return new Promise((resolve, reject) => {
             const previousFocus = document.activeElement;
             const dialog = document.createElement('dialog');
-            dialog.className = 'tmd-trim-editor';
-            dialog.setAttribute('aria-label', label('裁剪视频并转为 GIF', 'Trim video to GIF'));
-            dialog.innerHTML = `<style>
-                .tmd-trim-editor{--trim-accent:oklch(83% .14 175);--trim-muted:oklch(75% .025 250);box-sizing:border-box;width:min(760px,94vw);max-height:92vh;overflow:auto;padding:24px;border:1px solid #64748b;border-radius:16px;background:oklch(21% .028 255);color:#f8fafc;font:15px/1.5 system-ui,sans-serif;color-scheme:dark;z-index:2147483647}
-                .tmd-trim-editor::backdrop{background:#000b}
-                .tmd-trim-editor h2{font-size:22px;margin:0 0 8px;color:inherit}
-                .tmd-trim-editor p{margin:8px 0 14px;color:#cbd5e1}
-                .tmd-trim-editor video{display:block;width:100%;max-height:29vh;background:#000;border-radius:8px}
-                .tmd-trim-editor label{display:flex;align-items:center;gap:8px}
-                .tmd-trim-editor input[type=number]{box-sizing:border-box;min-width:0;width:96px;padding:6px;border:1px solid #64748b;border-radius:6px;background:#1e293b;color:#fff;font:inherit;font-variant-numeric:tabular-nums}
-                .tmd-trim-editor button{padding:9px 14px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:white;font:inherit;cursor:pointer}
-                .tmd-trim-editor button:disabled{opacity:.45;cursor:not-allowed}
-                .tmd-trim-editor button:hover:not(:disabled){border-color:var(--trim-accent)}
-                .tmd-trim-editor .tmd-trim-legend,.tmd-trim-editor .tmd-trim-fields,.tmd-trim-editor .tmd-trim-clock{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-variant-numeric:tabular-nums}
-                .tmd-trim-editor .tmd-trim-legend{font-size:13px;color:var(--trim-muted);justify-content:flex-start}
-                .tmd-trim-editor .tmd-trim-legend span{display:flex;gap:6px;align-items:center}
-                .tmd-trim-editor .tmd-trim-legend i{display:inline-block;width:16px;height:12px;border:1px solid #94a3b8;background:repeating-linear-gradient(135deg,#64748b 0 2px,#273447 2px 6px)}
-                .tmd-trim-editor .tmd-trim-legend .tmd-trim-kept{background:var(--trim-accent);border-color:var(--trim-accent)}
-                .tmd-trim-editor .tmd-trim-legend .tmd-trim-position{width:3px;background:#fff;border:0}
-                .tmd-trim-editor .tmd-trim-timeline{position:relative;height:64px;margin:18px 12px 0;touch-action:none;user-select:none;cursor:crosshair}
-                .tmd-trim-editor .tmd-trim-track{position:absolute;inset:10px 0;border-radius:6px;background:repeating-linear-gradient(135deg,#475569 0 2px,#273447 2px 9px);box-shadow:inset 0 0 0 1px #64748b;overflow:hidden}
-                .tmd-trim-editor .tmd-trim-selection{position:absolute;top:10px;height:44px;box-sizing:border-box;border:3px solid var(--trim-accent);background:oklch(42% .075 175);cursor:grab;min-width:2px}
-                .tmd-trim-editor .tmd-trim-selection:active{cursor:grabbing}
-                .tmd-trim-editor .tmd-trim-selection::after{content:'↔';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--trim-accent);font-size:22px;pointer-events:none}
-                .tmd-trim-editor .tmd-trim-handle{position:absolute;top:4px;width:22px;height:56px;transform:translateX(-50%);box-sizing:border-box;border:2px solid #072e29;border-radius:6px;background:var(--trim-accent);color:#072e29;cursor:ew-resize;z-index:3;display:grid;place-items:center;font-size:18px;font-weight:800}
-                .tmd-trim-editor .tmd-trim-handle:hover{background:#d1fae5}
-                .tmd-trim-editor .tmd-trim-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-50%);pointer-events:none;z-index:4;box-shadow:0 0 0 1px #0008}
-                .tmd-trim-editor .tmd-trim-playhead::before{content:'';position:absolute;left:-4px;top:-1px;border:5px solid transparent;border-top-color:#fff}
-                .tmd-trim-editor .tmd-trim-ticks{display:flex;justify-content:space-between;margin:2px 12px 0;color:var(--trim-muted);font-size:12px;font-variant-numeric:tabular-nums}
-                .tmd-trim-editor .tmd-trim-help{font-size:12px;margin:8px 0;color:var(--trim-muted)}
-                .tmd-trim-editor .tmd-trim-warning{color:#fbbf24;min-height:20px;font-size:13px;margin-top:4px}
-                .tmd-trim-editor .tmd-trim-at-limit{--trim-accent:oklch(85% .16 85)}
-                .tmd-trim-editor .tmd-trim-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
-                .tmd-trim-editor .tmd-trim-confirm{background:#065f46;border-color:var(--trim-accent)}
-                .tmd-trim-editor .tmd-trim-summary{display:block;color:var(--trim-accent);font-variant-numeric:tabular-nums}
-                .tmd-trim-editor :focus-visible{outline:2px solid #fff;outline-offset:3px}
-                @media(max-width:480px){.tmd-trim-editor{padding:16px;font-size:14px}.tmd-trim-editor h2{font-size:20px}.tmd-trim-editor .tmd-trim-fields{gap:8px}.tmd-trim-editor input[type=number]{width:78px}.tmd-trim-editor .tmd-trim-actions button{flex:1;padding:9px 8px}}
-            </style>
-            <h2>${label('裁剪视频并转为 GIF', 'Trim video to GIF')}</h2>
-            <p>${label(`视频长 ${duration.toFixed(2)} 秒。请选择不超过 ${maxSeconds} 秒的片段，GIF 不包含声音。`, `Video length: ${duration.toFixed(2)}s. Select up to ${maxSeconds}s. GIFs have no audio.`)}</p>
-            <video playsinline muted preload="auto" aria-label="${label('视频预览', 'Video preview')}"></video>
-            <div class="tmd-trim-clock"><span data-current-time>0.00 / ${duration.toFixed(2)} s</span><output class="tmd-trim-summary" aria-live="polite"></output></div>
-            <div class="tmd-trim-legend"><span><i class="tmd-trim-kept"></i>${label('保留片段', 'Keep')}</span><span><i></i>${label('移除片段', 'Remove')}</span><span><i class="tmd-trim-position"></i>${label('当前画面', 'Playhead')}</span></div>
-            <div class="tmd-trim-timeline" aria-label="${label('剪辑时间轴', 'Trim timeline')}">
-                <div class="tmd-trim-track"></div>
-                <div class="tmd-trim-selection" data-drag="move" role="slider" tabindex="0" aria-label="${label('移动保留片段', 'Move selection')}"></div>
-                <div class="tmd-trim-handle" data-drag="start" role="slider" tabindex="0" aria-label="${label('剪辑开始时间', 'Trim start')}">❮</div>
-                <div class="tmd-trim-handle" data-drag="end" role="slider" tabindex="0" aria-label="${label('剪辑结束时间', 'Trim end')}">❯</div>
-                <div class="tmd-trim-playhead"></div>
-            </div>
-            <div class="tmd-trim-ticks"><span>0 s</span><span>${(duration / 2).toFixed(2)} s</span><span>${duration.toFixed(2)} s</span></div>
-            <p class="tmd-trim-help">${label('拖动两端调整时长，拖动中间整体移动；点击时间轴预览画面。方向键微调，Shift 加速。', 'Drag the handles to trim or the center to move. Click to seek. Arrow keys fine-tune; Shift moves faster.')}</p>
-            <div class="tmd-trim-fields">
-                <label>${label('开始（秒）', 'Start (s)')} <input data-field="start" type="number" min="0" max="${duration}" step="0.01" value="0"></label>
-                <label>${label('结束（秒）', 'End (s)')} <input data-field="end" type="number" min="0" max="${duration}" step="0.01" value="${Math.min(maxSeconds, duration)}"></label>
-            </div>
-            <div class="tmd-trim-warning" role="status" aria-live="polite"></div>
-            <div class="tmd-trim-actions">
-                <button type="button" data-action="preview">${label('播放选中片段', 'Play selection')}</button>
-                <button type="button" data-action="cancel">${label('取消', 'Cancel')}</button>
-                <button type="button" data-action="confirm" class="tmd-trim-confirm">${label('转换为 GIF', 'Convert to GIF')}</button>
-            </div>`;
-            const video = dialog.querySelector('video');
-            const fields = Object.fromEntries(['start', 'end'].map(key => [key, dialog.querySelector(`[data-field="${key}"]`)]));
-            const timeline = dialog.querySelector('.tmd-trim-timeline');
-            const selection = dialog.querySelector('.tmd-trim-selection');
-            const handles = Object.fromEntries(['start', 'end', 'move'].map(key => [key, dialog.querySelector(`[data-drag="${key}"]`)]));
-            const playhead = dialog.querySelector('.tmd-trim-playhead');
-            const clock = dialog.querySelector('[data-current-time]');
-            const warning = dialog.querySelector('.tmd-trim-warning');
-            const confirm = dialog.querySelector('[data-action="confirm"]');
-            const preview = dialog.querySelector('[data-action="preview"]');
-            const summary = dialog.querySelector('output');
-            let settled = false;
-            let playingSelection = false;
+            dialog.className = 'tmd-dlg tmd-trim';
+            dialog.setAttribute('aria-label', t('trim_label'));
+            dialog.innerHTML = `
+                <header class="tmd-dlg-head">
+                    <h2>${t('trim_title')}</h2>
+                    <span class="tmd-chip">${t('source')} ${fmt(duration)}</span>
+                    <span class="tmd-chip">${t('max')} ${maxSeconds}s</span>
+                    <button type="button" class="tmd-x" data-action="cancel" aria-label="${t('close')}">${UIManager.closeIcon}</button>
+                </header>
+                <div class="tmd-trim-viewer"><video playsinline muted preload="auto" aria-label="${t('preview')}"></video><span class="tmd-trim-tc">00:00.00</span></div>
+                <div class="tmd-trim-transport">
+                    <div class="tmd-trim-buttons">
+                        ${tool('toIn', ICON.toIn, `${t('go_in')} (Home)`)}
+                        ${tool('back', ICON.back, `${t('prev_frame')} (←)`)}
+                        ${tool('play', ICON.play, `${t('play')} (Space)`, 'class="tmd-trim-play" autofocus')}
+                        ${tool('fwd', ICON.fwd, `${t('next_frame')} (→)`)}
+                        ${tool('toOut', ICON.toOut, `${t('go_out')} (End)`)}
+                        ${tool('loop', ICON.loop, `${t('loop')} (L)`, 'class="tmd-on" aria-pressed="true"')}
+                    </div>
+                    <div class="tmd-trim-points">
+                        <button type="button" data-cmd="setIn" title="${t('mark_in_title')}">${t('mark_in')} <kbd>I</kbd></button>
+                        <label>${t('in_short')}<input data-field="in" type="number" min="0" max="${duration}" step="0.01" aria-label="${t('in_seconds')}"></label>
+                        <label>${t('out_short')}<input data-field="out" type="number" min="0" max="${duration}" step="0.01" aria-label="${t('out_seconds')}"></label>
+                        <button type="button" data-cmd="setOut" title="${t('mark_out_title')}">${t('mark_out')} <kbd>O</kbd></button>
+                    </div>
+                </div>
+                <div class="tmd-trim-timeline">
+                    <div class="tmd-trim-area" aria-label="${t('timeline')}">
+                        <div class="tmd-trim-ruler" aria-hidden="true">${ticks.map(t => `<span style="left:${pct(t)}">${tickLabel(t)}</span>`).join('')}</div>
+                        <div class="tmd-trim-track">
+                            <canvas class="tmd-trim-strip" aria-hidden="true"></canvas>
+                            <div class="tmd-trim-shade" data-side="left"></div>
+                            <div class="tmd-trim-shade" data-side="right"></div>
+                            <div class="tmd-trim-sel" data-drag="move" role="slider" tabindex="0" aria-label="${t('move_selection')}"><span class="tmd-trim-len"></span></div>
+                            <div class="tmd-trim-grip" data-drag="start" role="slider" tabindex="0" aria-label="${t('in_point')}"></div>
+                            <div class="tmd-trim-grip" data-drag="end" role="slider" tabindex="0" aria-label="${t('out_point')}"></div>
+                        </div>
+                        <div class="tmd-trim-head" data-drag="seek" role="slider" tabindex="0" aria-label="${t('playhead')}" aria-valuemin="0" aria-valuemax="${duration.toFixed(2)}"></div>
+                    </div>
+                </div>
+                <div class="tmd-trim-options" role="group" aria-label="${t('options')}">
+                    <span>${t('options')}</span>
+                    <button type="button" data-cmd="dither" class="tmd-toggle" title="${t('dither_title')}" aria-pressed="false">${t('dither')}</button>
+                    <button type="button" data-cmd="tolerance" class="tmd-toggle" title="${t('tolerance_title')}" aria-pressed="false">${t('tolerance')}</button>
+                </div>
+                <div class="tmd-trim-status"><span data-info></span><span class="tmd-trim-warning" role="status" aria-live="polite"></span></div>
+                <footer class="tmd-dlg-foot">
+                    <span class="tmd-trim-keys">${t('keys')}</span>
+                    <button type="button" data-action="cancel">${t('cancel')}</button>
+                    <button type="button" data-action="confirm" class="tmd-primary">${t('convert')}</button>
+                </footer>`;
+
+            const $ = selector => dialog.querySelector(selector);
+            const video = $('video'), area = $('.tmd-trim-area'), head = $('.tmd-trim-head'), sel = $('.tmd-trim-sel');
+            const grips = { start: $('[data-drag="start"]'), end: $('[data-drag="end"]'), move: sel };
+            const [shadeLeft, shadeRight] = dialog.querySelectorAll('.tmd-trim-shade');
+            const fields = { in: $('[data-field="in"]'), out: $('[data-field="out"]') };
+            const playBtn = $('[data-cmd="play"]'), loopBtn = $('[data-cmd="loop"]'), confirm = $('[data-action="confirm"]');
+            const timecode = $('.tmd-trim-tc'), lengthTag = $('.tmd-trim-len'), info = $('[data-info]'), warning = $('.tmd-trim-warning');
             let selected = { start: 0, end: Math.min(duration, maxSeconds) };
-            let drag = null;
-            const range = () => ({ start: selected.start, end: selected.end });
-            const valid = () => {
-                try {
-                    GifConverter.validateRange({ start: fields.start.valueAsNumber, end: fields.end.valueAsNumber }, duration, maxSeconds);
-                    GifConverter.validateRange(range(), duration, maxSeconds);
-                    return true;
+            let settled = false, loop = true, playingSelection = false, drag = null, profile = null, strip = null;
+            // Step by one output GIF frame, the unit that matters for the result.
+            const nudge = event => event?.shiftKey ? 1 : 1 / (profile?.fps || GifConverter.fps);
+            const gifSettings = { dither: Boolean(settings.dither), tolerance: Boolean(settings.tolerance) };
+            const syncToggles = () => {
+                for (const key of Object.keys(gifSettings)) {
+                    const button = $(`[data-cmd="${key}"]`);
+                    button.classList.toggle('tmd-on', gifSettings[key]);
+                    button.setAttribute('aria-pressed', String(gifSettings[key]));
                 }
-                catch { return false; }
             };
-            const refresh = (message = '') => {
-                const ok = valid();
-                confirm.disabled = preview.disabled = !ok;
-                summary.textContent = label(`保留 ${(selected.end - selected.start).toFixed(2)} 秒 / ${maxSeconds} 秒`, `Keep ${(selected.end - selected.start).toFixed(2)}s / ${maxSeconds}s`);
-                warning.textContent = message || (ok ? '' : label('请输入有效的起止时间。', 'Enter valid start and end times.'));
-                timeline.classList.toggle('tmd-trim-at-limit', Boolean(message));
-                selection.style.left = `${selected.start / duration * 100}%`;
-                selection.style.width = `${(selected.end - selected.start) / duration * 100}%`;
-                for (const key of ['start', 'end']) handles[key].style.left = `${selected[key] / duration * 100}%`;
+
+            const render = (message = '') => {
+                const { start, end } = selected, length = end - start;
+                sel.style.left = shadeLeft.style.width = grips.start.style.left = pct(start);
+                sel.style.width = pct(length);
+                grips.end.style.left = shadeRight.style.left = pct(end);
+                for (const [key, value] of [['in', start], ['out', end]]) {
+                    if (document.activeElement !== fields[key]) fields[key].value = value.toFixed(2);
+                }
+                lengthTag.textContent = `${length.toFixed(2)}s`;
+                info.textContent = profile
+                    ? t('output', { w: profile.width, h: profile.height, fps: profile.fps, frames: Math.max(1, Math.ceil(length * profile.fps)) })
+                    : '';
+                warning.textContent = message;
+                dialog.classList.toggle('tmd-trim-limit', Boolean(message));
+                confirm.disabled = !(length > 0);
                 const bounds = {
-                    start: [Math.max(0, selected.end - maxSeconds), selected.end - 0.01, selected.start],
-                    end: [selected.start + 0.01, Math.min(duration, selected.start + maxSeconds), selected.end],
-                    move: [0, duration - (selected.end - selected.start), selected.start]
+                    start: [Math.max(0, end - maxSeconds), end - 0.01, start],
+                    end: [start + 0.01, Math.min(duration, start + maxSeconds), end],
+                    move: [0, duration - length, start]
                 };
                 for (const [key, [min, max, now]] of Object.entries(bounds)) {
-                    handles[key].setAttribute('aria-valuemin', min.toFixed(2));
-                    handles[key].setAttribute('aria-valuemax', max.toFixed(2));
-                    handles[key].setAttribute('aria-valuenow', now.toFixed(2));
-                    handles[key].setAttribute('aria-valuetext', key === 'move'
-                        ? `${selected.start.toFixed(2)} – ${selected.end.toFixed(2)} ${label('秒', 'seconds')}`
-                        : `${now.toFixed(2)} ${label('秒', 'seconds')}`);
+                    grips[key].setAttribute('aria-valuemin', min.toFixed(2));
+                    grips[key].setAttribute('aria-valuemax', max.toFixed(2));
+                    grips[key].setAttribute('aria-valuenow', now.toFixed(2));
+                    grips[key].setAttribute('aria-valuetext', key === 'move' ? `${fmt(start)} – ${fmt(end)}` : fmt(now));
                 }
             };
-            const seek = time => {
-                playingSelection = false;
-                video.pause();
-                video.currentTime = Math.max(0, Math.min(duration, time));
-                updatePlayhead();
+            const syncHead = () => {
+                const time = video.currentTime || 0;
+                head.style.left = pct(time);
+                timecode.textContent = fmt(time);
+                head.setAttribute('aria-valuenow', time.toFixed(2));
+                head.setAttribute('aria-valuetext', fmt(time));
             };
-            const updatePlayhead = () => {
-                const time = Math.max(0, Math.min(duration, video.currentTime || 0));
-                playhead.style.left = `${time / duration * 100}%`;
-                clock.textContent = `${time.toFixed(2)} / ${duration.toFixed(2)} s`;
-            };
-            const apply = (part, value, base = selected) => {
+            const stop = () => { playingSelection = false; video.pause(); };
+            const seek = time => { stop(); video.currentTime = clamp(time, 0, duration); syncHead(); };
+            const apply = (part, value, base = selected, follow = true) => {
                 const next = GifTrimRange.adjust(base, part, value, duration, maxSeconds);
                 selected = { start: next.start, end: next.end };
-                for (const key of ['start', 'end']) fields[key].value = Math.min(duration, Number(selected[key].toFixed(8)));
-                refresh(next.limited ? label(`最多保留 ${maxSeconds} 秒，已阻止继续扩大。可缩短片段或拖动中间整体移动。`, `Maximum ${maxSeconds}s reached. Shorten the selection or drag its center to move it.`) : '');
-                seek(part === 'end' ? selected.end : selected.start);
+                render(next.limited ? t('limit', { n: maxSeconds }) : '');
+                // Dragging a grip previews that edge, as editing software does.
+                if (follow) seek(part === 'end' || part === 'out' ? selected.end : selected.start);
+            };
+            const play = async () => {
+                if (!video.paused) return stop();
+                if (video.currentTime < selected.start || video.currentTime >= selected.end - 0.02) video.currentTime = selected.start;
+                playingSelection = true;
+                try { await video.play(); }
+                catch { playingSelection = false; if (!settled) render(t('preview_failed')); }
+            };
+            // rAF keeps the playhead smooth and the loop point accurate (timeupdate fires only ~4×/s).
+            const tick = () => {
+                if (settled || video.paused) return;
+                if (playingSelection && video.currentTime >= selected.end) {
+                    if (loop) video.currentTime = selected.start;
+                    else { stop(); video.currentTime = selected.end; }
+                }
+                syncHead();
+                requestAnimationFrame(tick);
+            };
+            const commands = {
+                play,
+                dither: () => { gifSettings.dither = !gifSettings.dither; syncToggles(); },
+                tolerance: () => { gifSettings.tolerance = !gifSettings.tolerance; syncToggles(); },
+                toIn: () => seek(selected.start),
+                toOut: () => seek(selected.end),
+                back: event => seek(video.currentTime - nudge(event)),
+                fwd: event => seek(video.currentTime + nudge(event)),
+                loop: () => { loop = !loop; loopBtn.classList.toggle('tmd-on', loop); loopBtn.setAttribute('aria-pressed', String(loop)); },
+                setIn: () => apply('in', video.currentTime, selected, false),
+                setOut: () => apply('out', video.currentTime, selected, false)
+            };
+            const drawStrip = async () => {
+                const canvas = $('.tmd-trim-strip');
+                const { width, height } = canvas.getBoundingClientRect();
+                if (!width || !height || !video.videoWidth || strip) return;
+                const ratio = Math.min(2, window.devicePixelRatio || 1);
+                canvas.width = Math.round(width * ratio);
+                canvas.height = Math.round(height * ratio);
+                const context = canvas.getContext('2d');
+                const thumbWidth = canvas.height * video.videoWidth / video.videoHeight;
+                const count = Math.max(1, Math.ceil(canvas.width / thumbWidth));
+                strip = document.createElement('video');
+                strip.muted = true;
+                strip.preload = 'auto';
+                try {
+                    await GifConverter.waitFor(strip, 'loadeddata', () => { strip.src = url; });
+                    for (let i = 0; i < count && !settled; i++) {
+                        const time = Math.min(duration - 0.001, (i + 0.5) * duration / count);
+                        await GifConverter.waitFor(strip, 'seeked', () => { strip.currentTime = time; });
+                        if (!settled) context.drawImage(strip, i * thumbWidth, 0, thumbWidth, canvas.height);
+                    }
+                } catch { /* The filmstrip is decorative; trimming works without it. */ }
+                finally { strip.removeAttribute('src'); strip.load(); }
             };
             const finish = (value, error) => {
                 if (settled) return;
                 settled = true;
                 drag = null;
-                video.pause();
+                stop();
                 video.removeAttribute('src');
                 video.load();
+                if (strip) { strip.removeAttribute('src'); strip.load(); }
                 dialog.close();
                 dialog.remove();
                 if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
                 if (error) reject(error); else resolve(value);
             };
-            for (const key of ['start', 'end']) {
-                // Commit numeric changes on blur/Enter so clamping cannot interrupt typing.
-                fields[key].oninput = () => { video.pause(); playingSelection = false; refresh(); };
-                fields[key].onchange = () => {
-                    if (Number.isFinite(fields[key].valueAsNumber)) apply(key, fields[key].valueAsNumber);
-                };
-                fields[key].onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); fields[key].blur(); } };
+
+            dialog.querySelectorAll('[data-cmd]').forEach(button => { button.onclick = event => commands[button.dataset.cmd](event); });
+            for (const [key, field] of Object.entries(fields)) {
+                // Commit on change (blur/Enter) so clamping never fights the user while typing.
+                field.onchange = () => apply(key, field.valueAsNumber);
+                field.onblur = () => render(warning.textContent);
+                field.onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); field.blur(); } };
             }
-            timeline.onpointerdown = event => {
-                if (event.button !== 0 || drag) return;
-                const target = event.target.closest('[data-drag]');
-                const rect = timeline.getBoundingClientRect();
-                if (!target) { seek((event.clientX - rect.left) / rect.width * duration); return; }
+            dialog.onkeydown = event => {
+                if (event.target.matches('input') || event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.target.closest('button') && [' ', 'Enter'].includes(event.key)) return;
+                const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+                const part = event.target.closest('[data-drag]')?.dataset.drag;
+                if (part && part !== 'seek' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) {
+                    event.preventDefault();
+                    const direction = ['ArrowRight', 'ArrowUp'].includes(key) ? 1 : -1;
+                    const current = part === 'end' ? selected.end : selected.start;
+                    apply(part, Math.round((current + direction * nudge(event)) * 1000) / 1000);
+                    return;
+                }
+                const command = { ' ': 'play', i: 'setIn', o: 'setOut', l: 'loop', Home: 'toIn', End: 'toOut', ArrowLeft: 'back', ArrowRight: 'fwd' }[key];
+                if (!command) return;
                 event.preventDefault();
-                target.focus({ preventScroll: true });
-                video.pause();
-                playingSelection = false;
-                drag = { id: event.pointerId, part: target.dataset.drag, x: event.clientX, rect, base: range(), moved: false };
-                timeline.setPointerCapture(event.pointerId);
+                commands[command](event);
             };
-            timeline.onpointermove = event => {
+            const timeAt = (x, rect) => clamp((x - rect.left) / rect.width * duration, 0, duration);
+            area.onpointerdown = event => {
+                if (event.button !== 0 || drag) return;
+                event.preventDefault();
+                const target = event.target.closest('[data-drag]');
+                const rect = area.getBoundingClientRect();
+                const part = target?.dataset.drag || 'seek';
+                stop();
+                if (part === 'seek') seek(timeAt(event.clientX, rect));
+                (target || head).focus({ preventScroll: true });
+                drag = { id: event.pointerId, part, x: event.clientX, rect, base: { ...selected }, moved: false };
+                area.setPointerCapture(event.pointerId);
+            };
+            area.onpointermove = event => {
                 if (!drag || event.pointerId !== drag.id) return;
+                if (drag.part === 'seek') { seek(timeAt(event.clientX, drag.rect)); return; }
                 const pixels = event.clientX - drag.x;
                 if (!drag.moved && Math.abs(pixels) < 3) return;
                 drag.moved = true;
-                const delta = pixels / drag.rect.width * duration;
-                const initial = drag.part === 'end' ? drag.base.end : drag.base.start;
-                const time = Math.round((initial + delta) * 100) / 100;
-                apply(drag.part, time, drag.base);
+                const origin = drag.part === 'end' ? drag.base.end : drag.base.start;
+                apply(drag.part, Math.round((origin + pixels / drag.rect.width * duration) * 100) / 100, drag.base);
             };
-            timeline.onpointerup = event => {
+            area.onpointerup = event => {
                 if (!drag || event.pointerId !== drag.id) return;
-                if (!drag.moved && drag.part === 'move') seek((event.clientX - drag.rect.left) / drag.rect.width * duration);
+                // A click (not a drag) inside the selection moves the playhead there.
+                if (drag.part === 'move' && !drag.moved) seek(timeAt(event.clientX, drag.rect));
                 drag = null;
-                timeline.releasePointerCapture(event.pointerId);
             };
-            timeline.onpointercancel = timeline.onlostpointercapture = () => { drag = null; };
-            for (const [part, handle] of Object.entries(handles)) {
-                handle.onkeydown = event => {
-                    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
-                    event.preventDefault();
-                    const current = part === 'end' ? selected.end : selected.start;
-                    const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1;
-                    const value = event.key === 'Home' ? 0 : event.key === 'End' ? duration : current + direction * (event.shiftKey ? 1 : 0.1);
-                    apply(part, Math.round(value * 100) / 100);
-                };
-            }
-            preview.onclick = async () => {
-                if (!video.paused) { video.pause(); return; }
-                if (!valid()) return;
-                playingSelection = true;
-                video.currentTime = range().start;
-                try { await video.play(); }
-                catch { if (!settled) summary.textContent = label('无法播放预览，请重试。', 'Preview could not play. Please retry.'); }
+            area.onpointercancel = area.onlostpointercapture = () => { drag = null; };
+            video.onclick = play;
+            video.onplay = () => { playBtn.innerHTML = ICON.pause; requestAnimationFrame(tick); };
+            video.onpause = () => { playBtn.innerHTML = ICON.play; syncHead(); };
+            video.onended = () => {
+                if (playingSelection && loop) { video.currentTime = selected.start; video.play().catch(() => {}); }
+                else playingSelection = false;
             };
-            video.ontimeupdate = () => {
-                updatePlayhead();
-                if (playingSelection && video.currentTime >= range().end) {
-                    video.pause();
-                    playingSelection = false;
-                    video.currentTime = range().end;
-                }
-            };
-            video.onseeking = video.onseeked = updatePlayhead;
-            video.onplay = () => { preview.textContent = label('暂停预览', 'Pause preview'); };
-            video.onpause = () => { preview.textContent = label('播放选中片段', 'Play selection'); };
-            video.onerror = () => { if (!settled) finish(null, new Error('GIF: preview decoding failed / 预览视频解码失败')); };
-            confirm.onclick = () => { if (valid()) finish(range()); };
-            dialog.querySelector('[data-action="cancel"]').onclick = () => finish(null);
+            video.onseeked = syncHead;
+            video.onloadedmetadata = () => { profile = GifConverter.profiles(video)[0]; render(); drawStrip(); };
+            video.onerror = () => finish(null, Utils.fail('PREVIEW_FAILED'));
+            confirm.onclick = () => { if (selected.end > selected.start) finish({ ...selected, settings: { ...gifSettings } }); };
+            dialog.querySelectorAll('[data-action="cancel"]').forEach(button => { button.onclick = () => finish(null); });
             dialog.oncancel = event => { event.preventDefault(); finish(null); };
             dialog.onclose = () => finish(null);
             document.body.appendChild(dialog);
             try {
-                video.src = url;
-                video.muted = true;
-                refresh();
+                render();
+                syncHead();
+                syncToggles();
                 dialog.showModal();
+                video.src = url;
             } catch (error) { finish(null, error); }
         });
     }
@@ -2480,6 +3024,20 @@ class UIManager {
         shortcut_enabled_input.checked = this.app.storage.shortcutEnabledFlag;
         $element(shortcut_enabled_label, 'span', '', dialogLang.enable_shortcut || 'Enable Keyboard Shortcut');
 
+        let gif_dither_label = $element(left_checkbox_group, 'label', 'tmd-checkbox-label');
+        gif_dither_label.style.marginBottom = '0';
+        let gif_dither_input = $element(gif_dither_label, 'input');
+        gif_dither_input.type = 'checkbox';
+        gif_dither_input.checked = this.app.storage.gifDitherFlag;
+        $element(gif_dither_label, 'span', '', dialogLang.gif_dither || 'GIF dithering');
+
+        let gif_tolerance_label = $element(left_checkbox_group, 'label', 'tmd-checkbox-label');
+        gif_tolerance_label.style.marginBottom = '0';
+        let gif_tolerance_input = $element(gif_tolerance_label, 'input');
+        gif_tolerance_input.type = 'checkbox';
+        gif_tolerance_input.checked = this.app.storage.gifToleranceFlag;
+        $element(gif_tolerance_label, 'span', '', dialogLang.gif_tolerance || 'GIF tolerant diff');
+
         let shortcut_label = $element(top_settings_row, 'div', 'tmd-pattern-label');
         shortcut_label.style.marginBottom = '0';
         shortcut_label.innerHTML = `${dialogLang.shortcut || 'Shortcut:'}`;
@@ -2696,11 +3254,8 @@ class UIManager {
                             img.src = item.thumb;
                         } else { tdThumb.innerText = '-'; }
 
-                        $element(tr, 'td', '', item.user || '-');
-                        $element(tr, 'td', '', item.type || '-');
-                        $element(tr, 'td', '', item.size || 'Unknown');
-                        $element(tr, 'td', '', formatDt(item.postTime));
-                        $element(tr, 'td', '', formatDt(item.time));
+                        [item.user || '-', item.type || '-', item.size || 'Unknown', formatDt(item.postTime), formatDt(item.time)]
+                            .forEach(text => { $element(tr, 'td').textContent = text; });
 
                         let tdAction = $element(tr, 'td');
                         let goBtn = $element(tdAction, 'button', 'tmd-action-btn', tableLang.go || 'Go');
@@ -2736,6 +3291,8 @@ class UIManager {
             await this.app.storage.setSetting('save_history', save_history_input.checked);
             await this.app.storage.setSetting('auto_bookmark', auto_bookmark_input.checked);
             await this.app.storage.setSetting('shortcut_enabled', shortcut_enabled_input.checked);
+            await this.app.storage.setSetting('gif_dither', gif_dither_input.checked);
+            await this.app.storage.setSetting('gif_tolerance', gif_tolerance_input.checked);
             await this.app.storage.setSetting('filename', pattern_input.value);
             await this.app.storage.setSetting('shortcut_key', shortcut_input.value);
 
@@ -2749,14 +3306,17 @@ class UIManager {
 
     addButtonsToArticle(article) {
         if (article.dataset.detected) return;
+        const statusLink = article.querySelector('a[href*="/status/"]');
+        if (!statusLink) return;
         article.dataset.detected = 'true';
+        const status_id = statusLink.href.split('/status/').pop().split(/[/?#]/).shift();
+        let btn_share = null;
 
         let retweeter_name = '';
         let retweeter_id = '';
 
         let media = article.querySelector(['video', '[data-testid="videoPlayer"]', 'a[href*="/photo/1"]', 'div[role="progressbar"]', 'button[data-testid="playButton"]', 'a[href="/settings/content_you_see"]', 'div.media-image-container', 'div.media-preview-container', 'div[aria-labelledby]>div:first-child>div[role="button"][tabindex="0"]'].join(','));
         if (media) {
-            let status_id = article.querySelector('a[href*="/status/"]').href.split('/status/').pop().split('/').shift();
 
             let socialContext = article.querySelector('[data-testid="socialContext"]');
             if (socialContext) {
@@ -2767,7 +3327,10 @@ class UIManager {
                 retweeter_id = href ? href.replace('/', '') : '';
             }
 
-            let btn_share = Array.from(article.querySelector('div[role="group"]:last-of-type, ul.tweet-actions, ul.tweet-detail-actions').querySelectorAll(':scope>div>div, li.tweet-action-item>a, li.tweet-detail-action-item>a')).pop().parentNode;
+            const actionBar = article.querySelector('div[role="group"]:last-of-type, ul.tweet-actions, ul.tweet-detail-actions');
+            btn_share = actionBar ? Array.from(actionBar.querySelectorAll(':scope>div>div, li.tweet-action-item>a, li.tweet-detail-action-item>a')).pop()?.parentNode : null;
+        }
+        if (media && btn_share) {
             let btn_down = btn_share.cloneNode(true);
 
             btn_down.querySelector('button')?.removeAttribute('disabled');
@@ -2802,7 +3365,6 @@ class UIManager {
 
         let imgs = article.querySelectorAll('a[href*="/photo/"]');
         if (imgs.length > 1) {
-            let status_id = article.querySelector('a[href*="/status/"]').href.split('/status/').pop().split('/').shift();
             imgs.forEach(img => {
                 let index = img.href.split('/status/').pop().split('/').pop();
                 let is_exist = this.app.storage.isDownloaded(status_id);
@@ -2868,6 +3430,7 @@ class TwitterMediaDownloaderApp {
 
     async init() {
         await this.storage.init();
+        this.ui.lang = this.ui.getLang();
         this.ui.injectCSS();
         this.ui.renderHistoryUI();
 
@@ -2877,7 +3440,7 @@ class TwitterMediaDownloaderApp {
         });
 
         document.addEventListener('keydown', e => {
-            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable) return;
+            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable || e.target.closest?.('dialog')) return;
 
             if (this.storage.shortcutEnabledFlag && this.storage.shortcutKey && e.key.toUpperCase() === this.storage.shortcutKey.toUpperCase()) {
                 let container = window.tmdHoveredContainer;
@@ -2903,8 +3466,9 @@ class TwitterMediaDownloaderApp {
         });
 
         new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(node => {
-            let article = node.tagName === 'ARTICLE' && node || node.tagName === 'DIV' && (node.querySelector('article') || node.closest('article'));
-            if (article) this.ui.addButtonsToArticle(article);
+            if (node.nodeType !== 1) return;
+            const articles = node.tagName === 'ARTICLE' ? [node] : [...node.querySelectorAll('article'), node.closest('article')].filter(Boolean);
+            articles.forEach(article => this.ui.addButtonsToArticle(article));
             let listitems = node.tagName === 'LI' && node.getAttribute('role') === 'listitem' && [node] || node.tagName === 'DIV' && node.querySelectorAll('li[role="listitem"]');
             if (listitems) this.ui.addButtonsToMediaList(listitems);
         }))).observe(document.body, { childList: true, subtree: true });
@@ -2958,13 +3522,10 @@ class TwitterMediaDownloaderApp {
         // This explicit action converts videos only; the original button still downloads MP4.
         if (options.videoGif) {
             medias = medias.filter(media => media.type === 'video');
-            let error;
             if (!medias.length) {
-                error = 'No video to convert / 这条帖子没有可转换的普通视频';
-            }
-            if (error) {
-                this.ui.setButtonStatus(btn, 'failed', error);
-                this.ui.showNotice(error);
+                const message = this.ui.errorText(Utils.fail('NO_VIDEO'));
+                this.ui.setButtonStatus(btn, 'failed', message);
+                this.ui.showNotice(message);
                 return;
             }
         }
@@ -2992,7 +3553,7 @@ class TwitterMediaDownloaderApp {
                     hasFailed = true;
                     tasksLeft--;
                     this.ui.setButtonStatus(btn, 'failed', 'NO_URL');
-                    if (options.videoGif) this.ui.showNotice('No MP4 source available / 未找到可转换的 MP4 视频源');
+                    if (options.videoGif) this.ui.showNotice(this.ui.errorText(Utils.fail('NO_MP4')));
                     return;
                 }
 
@@ -3018,8 +3579,18 @@ class TwitterMediaDownloaderApp {
                     url: info.url, name: info.out, gif: isGif,
                     gifOptions: isGif ? {
                         chooseSize,
+                        dither: this.storage.gifDitherFlag,
+                        tolerance: this.storage.gifToleranceFlag,
                         ...(isVideoGif ? { maxSeconds: 15, requireVideo: true,
-                            editRange: source => this.ui.editGifRange(source) } : {})
+                            editRange: async source => {
+                                const range = await this.ui.editGifRange(source);
+                                // Toggles changed in the editor become the new defaults, as in Settings.
+                                if (range?.settings) {
+                                    await this.storage.setSetting('gif_dither', range.settings.dither);
+                                    await this.storage.setSetting('gif_tolerance', range.settings.tolerance);
+                                }
+                                return range;
+                            } } : {})
                     } : undefined,
                     videoOptions: hasVideoSizes ? {
                         variants: mp4Variants, duration: Number(media.video_info?.duration_millis) / 1000, chooseSize,
@@ -3039,7 +3610,7 @@ class TwitterMediaDownloaderApp {
                         totalEstimated ||= estimated;
                         if (--tasksLeft === 0 && !hasFailed) {
                             if (hasCancelled) {
-                                this.ui.setButtonStatus(btn, 'download', 'Download cancelled / 已取消下载');
+                                this.ui.setButtonStatus(btn, 'download', this.ui.t('cancelled'));
                                 return;
                             }
                             this.ui.setButtonStatus(btn, 'completed', this.ui.lang.completed);
@@ -3061,14 +3632,15 @@ class TwitterMediaDownloaderApp {
                     },
                     oncancel: () => {
                         hasCancelled = true;
-                        if (--tasksLeft === 0 && !hasFailed) this.ui.setButtonStatus(btn, 'download', 'Download cancelled / 已取消下载');
+                        if (--tasksLeft === 0 && !hasFailed) this.ui.setButtonStatus(btn, 'download', this.ui.t('cancelled'));
                     },
                     onerror: error => {
                         hasFailed = true;
                         tasksLeft--;
                         console.error('[TMD] Download failed', error);
-                        this.ui.setButtonStatus(btn, 'failed', error?.message || error?.error || 'ERROR');
-                        if (options.videoGif) this.ui.showNotice(error?.message || error?.error || 'GIF conversion failed / GIF 转换失败');
+                        const message = this.ui.errorText(error);
+                        this.ui.setButtonStatus(btn, 'failed', message);
+                        if (options.videoGif) this.ui.showNotice(message);
                     }
                 });
             });

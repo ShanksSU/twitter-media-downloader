@@ -1,6 +1,6 @@
 {
   "name": "twitter-media-downloader",
-  "version": "0.3.8",
+  "version": "0.3.14",
   "private": true,
   "scripts": {
     "check": "node --check script.js",

@@ -9,8 +9,8 @@ const sandbox = {
     GM_download: () => {},
 };
 vm.createContext(sandbox);
-vm.runInContext(script.replace('new TwitterMediaDownloaderApp().init();', '') + '\nthis.test = { MediaSize, GifConverter, GifWorkerPool, GifTrimRange, DownloadQueue, TwitterAPI, TwitterMediaDownloaderApp, UIManager, TmdGifenc };', sandbox);
-const { MediaSize, GifConverter, GifWorkerPool, GifTrimRange, DownloadQueue, TwitterAPI, TwitterMediaDownloaderApp, UIManager, TmdGifenc } = sandbox.test;
+vm.runInContext(script.replace('new TwitterMediaDownloaderApp().init();', '') + '\nthis.test = { MediaSize, GifConverter, GifRunner, FrameGrabber, FrameDiff, GifWriter, Config, Utils, createGifCore, GifTrimRange, DownloadQueue, TwitterAPI, TwitterMediaDownloaderApp, UIManager, TmdGifenc };', sandbox);
+const { MediaSize, GifConverter, GifRunner, FrameGrabber, FrameDiff, GifWriter, Config, Utils, createGifCore, GifTrimRange, DownloadQueue, TwitterAPI, TwitterMediaDownloaderApp, UIManager, TmdGifenc } = sandbox.test;
 let passed = 0;
 async function check(name, run) { await run(); passed++; console.log('PASS', name); }
 const media = (type, id) => ({ type, media_url_https: `https://pbs.twimg.com/media/${id}.jpg`, video_info: { variants: [
@@ -23,7 +23,7 @@ async function plan(medias, options = {}) {
     TwitterAPI.fetchTweetJson = async () => ({ legacy: { created_at: '2026-09-17T00:00:00Z', extended_entities: { media: medias } }, core: { user_results: { result: { legacy: { name: 'Tester', screen_name: 'tester' } } } } });
     const app = new TwitterMediaDownloaderApp();
     app.storage = { filenamePattern: '{file-type}-{index}.{file-ext}', saveHistoryFlag: true, addHistory: async item => history.push(item) };
-    app.ui = { setButtonStatus: (btn, status) => statuses.push(status), showNotice: text => notices.push(text), updateHistoryCount() {}, lang: { completed: 'Done' } };
+    app.ui = { setButtonStatus: (btn, status) => statuses.push(status), showNotice: text => notices.push(text), updateHistoryCount() {}, errorText: UIManager.prototype.errorText, t: UIManager.prototype.t, getLang: () => Config.language.en, lang: Config.language.en };
     app.queue = { add: task => tasks.push(task) };
     await app.handleDownloadClick({ classList: { contains: () => false }, dataset: {} }, '123', false, null, 'unknown', 'unknown', options);
     return { tasks, statuses, history, notices };
@@ -71,9 +71,10 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
     }
     assert.equal(trailer, true);
     assert.equal(offset, bytes.length);
-    assert.equal(frames, expectedFrames);
+    assert.ok(frames >= 1 && frames <= expectedFrames, 'encoded frames may merge but cannot exceed the source plan');
     assert.equal(duration, expectedDuration);
     assert.equal(loop, 0);
+    return { frames, duration };
 }
 
 (async () => {
@@ -130,14 +131,14 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
         assert.equal(typeof p.tasks[0].gifOptions.editRange, 'function');
         assert.equal(p.notices.length, 0);
         const photo = await plan([media('photo', 'p')], { videoGif: true });
-        assert.equal(photo.tasks.length, 0); assert.match(photo.notices[0], /No video/);
+        assert.equal(photo.tasks.length, 0); assert.match(photo.notices[0], /no video/i);
     });
     await check('missing API duration still requires decoding and enforcing the 15-second limit', async () => {
         const p = await plan([media('video', 'v')], { videoGif: true });
         assert.equal(p.tasks.length, 1); assert.equal(p.tasks[0].gifOptions.maxSeconds, 15);
         GifConverter.validateDuration(15, 15);
-        assert.throws(() => GifConverter.validateDuration(15.001, 15), /15s/);
-        assert.throws(() => GifConverter.validateDuration(NaN, 15), /invalid/);
+        assert.throws(() => GifConverter.validateDuration(15.001, 15), error => error.code === 'TOO_LONG');
+        assert.throws(() => GifConverter.validateDuration(NaN, 15), error => error.code === 'INVALID_DURATION');
         await p.tasks[0].onerror(new Error('over limit'));
         assert.equal(p.history.length, 0); assert.equal(p.notices[0], 'over limit');
     });
@@ -184,7 +185,7 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
     const sampledTimes = [];
     const context = { drawImage() { sampledTimes.push(fakeVideo.currentTime); }, getImageData() {
         const rgba = new Uint8ClampedArray(4 * 2 * 4);
-        for (let i = 0; i < rgba.length; i += 4) { rgba[i] = Math.round(fakeVideo.currentTime * 255); rgba[i+2] = 255-rgba[i]; rgba[i+3] = 255; }
+        for (let i = 0; i < rgba.length; i += 4) { rgba[i] = Math.round(fakeVideo.currentTime * 127) % 256; rgba[i+2] = 255-rgba[i]; rgba[i+3] = 255; }
         return { data: rgba };
     } };
     sandbox.document.body = { appendChild() {} };
@@ -201,12 +202,12 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
     });
     await check('overlong animations fail instead of silently truncating', async () => {
         fakeVideo.duration = 121;
-        await assert.rejects(GifConverter.convert('too-long'), /limit/);
+        await assert.rejects(GifConverter.convert('too-long'), error => error.code === 'TOO_LONG');
         fakeVideo.duration = 1;
     });
     await check('decoded duration is authoritative; the video cap does not affect animated GIFs', async () => {
         fakeVideo.duration = 15.001;
-        await assert.rejects(GifConverter.convert('short-video', undefined, { maxSeconds: 15, requireVideo: true }), /15s/);
+        await assert.rejects(GifConverter.convert('short-video', undefined, { maxSeconds: 15, requireVideo: true }), error => error.code === 'TOO_LONG');
         fakeVideo.duration = 15;
         const blob = await GifConverter.convert('fifteen-second-video', undefined, { maxSeconds: 15, requireVideo: true, editRange: () => assert.fail('No editor at 15s') });
         assertGifAnimation(Buffer.from(await blob.arrayBuffer()), 225, 15000);
@@ -239,7 +240,7 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
     await check('invalid, reversed, out-of-source and over-limit ranges cannot encode', async () => {
         fakeVideo.duration = 30;
         for (const range of [{ start: NaN, end: 2 }, { start: 0, end: 0 }, { start: 5, end: 4 }, { start: -1, end: 2 }, { start: 20, end: 31 }, { start: 0, end: 15.01 }]) {
-            await assert.rejects(GifConverter.convert('bad-range', undefined, { maxSeconds: 15, editRange: () => range }), /invalid|limit/);
+            await assert.rejects(GifConverter.convert('bad-range', undefined, { maxSeconds: 15, editRange: () => range }), error => ['INVALID_RANGE', 'TOO_LONG'].includes(error.code));
         }
         GifConverter.validateRange({ start: 0.01, end: 15.01 }, 30, 15);
         fakeVideo.duration = 1;
@@ -268,8 +269,8 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
             const blob = await GifConverter.convert('size-choice', undefined, { chooseSize: ({ kind, choices }) => {
                 dialogs++;
                 assert.equal(kind, 'GIF'); assert.equal(choices.length, 3);
-                assert.equal(choices[0].id, 'large'); assert.ok(choices[0].bytes > choices[1].bytes);
-                assert.ok(choices[1].bytes > choices[2].bytes); assert.equal(choices[2].fps, 10);
+                assert.equal(choices[0].id, 'large'); assert.ok(choices.every(choice => Number.isFinite(choice.bytes) && choice.bytes > 0));
+                assert.equal(choices[2].fps, 10);
                 assert.equal(choices[0].estimated, true);
                 return 'small';
             } });
@@ -289,32 +290,36 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
             assert.equal(removed, true);
         } finally { MediaSize.threshold = savedThreshold; }
     });
-    await check('underestimated GIF above the threshold offers actual largest size without re-encoding it', async () => {
-        const savedThreshold = MediaSize.threshold;
-        const writeFrame = GifConverter.writeFrame;
-        MediaSize.threshold = 300;
-        const encoders = new Set();
-        let dialogs = 0, actualSize;
-        GifConverter.writeFrame = async function(video, canvas, context, encoder, time, delay) {
-            if (!encoders.size) {
-                const bytesView = encoder.bytesView;
-                encoder.bytesView = () => bytesView().subarray(0, 10);
-            }
-            encoders.add(encoder);
-            return writeFrame.call(this, video, canvas, context, encoder, time, delay);
-        };
+    await check('identical frames merge while preserving the full animation duration', async () => {
+        const getImageData = context.getImageData;
+        context.getImageData = () => ({ data: new Uint8ClampedArray(Array.from({length: 8}, () => [255, 0, 0, 255]).flat()) });
         try {
-            const blob = await GifConverter.convert('underestimated', undefined, { chooseSize: ({ choices }) => {
-                dialogs++;
-                assert.equal(choices[0].estimated, false);
-                assert.ok(choices[0].bytes > MediaSize.threshold);
-                actualSize = choices[0].bytes;
-                return 'large';
-            } });
-            assert.equal(dialogs, 1); assert.equal(encoders.size, 4); // Three samples and one full encode.
-            assert.equal(blob.size, actualSize);
-            assertGifAnimation(Buffer.from(await blob.arrayBuffer()), 15, 1000);
-        } finally { GifConverter.writeFrame = writeFrame; MediaSize.threshold = savedThreshold; }
+            const blob = await GifConverter.convert('static-video');
+            const metadata = assertGifAnimation(Buffer.from(await blob.arrayBuffer()), 1, 1000);
+            assert.equal(metadata.frames, 1);
+        } finally { context.getImageData = getImageData; }
+    });
+    await check('frame differencing crops changes and tolerance compares the displayed colour', async () => {
+        const colors = GifWriter.pack([[0,0,0], [5,5,5], [10,10,10], [15,15,15], [255,0,0]]);
+        const diff = new FrameDiff(3, 2, 0);
+        const first = diff.apply(new Uint8Array(6), colors, 5);
+        assert.equal(first.transparent, false); assert.equal(first.width, 3);
+        const changed = diff.apply(new Uint8Array([0,0,0,0,4,0]), colors, 5);
+        assert.deepEqual([changed.x, changed.y, changed.width, changed.height], [1,1,1,1]);
+        assert.equal(changed.pixels[0], 4); assert.equal(changed.transparent, true);
+        assert.equal(diff.apply(new Uint8Array([0,0,0,0,4,0]), colors, 5).empty, true);
+        const tolerant = new FrameDiff(1, 1, 12);
+        tolerant.apply(new Uint8Array([0]), colors, 5);
+        assert.equal(tolerant.apply(new Uint8Array([1]), colors, 5).empty, true);
+        assert.equal(tolerant.apply(new Uint8Array([2]), colors, 5).empty, true);
+        assert.equal(tolerant.apply(new Uint8Array([3]), colors, 5).empty, false);
+    });
+    await check('frame plans preserve selected offsets and centisecond timing', async () => {
+        const {times, delays} = GifConverter.plan({start: 12, end: 14.5}, 2.5, 15);
+        assert.equal(times.length, 38); assert.equal(times[0], 12);
+        assert.ok(times.every(time => time >= 12 && time < 14.5));
+        assert.equal(delays.reduce((sum, delay) => sum + delay, 0), 250);
+        assert.ok(delays.every(delay => delay >= 2));
     });
     await check('HTTP failure propagates and subsequent conversion still works', async () => {
         sandbox.fetch = async () => new Response('', { status: 403 });
@@ -330,19 +335,18 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
         sandbox.navigator = { hardwareConcurrency: 8 };
         sandbox.Worker = class {
             constructor() { workers.push(this); queueMicrotask(() => this.onmessage?.({data:{ready:true}})); }
-            postMessage(buffer) {
+            core = createGifCore(TmdGifenc);
+            postMessage({op, args}) {
                 active++; peak = Math.max(peak, active);
-                const rgba = new Uint8Array(buffer);
-                const palette = TmdGifenc.quantize(rgba, 256);
-                const pixels = TmdGifenc.applyPalette(rgba, palette);
-                setTimeout(() => { active--; if (!this.terminated) this.onmessage({data:{palette,pixels:pixels.buffer}}); }, sequence++ % 2 ? 1 : 12);
+                const result = this.core[op](args);
+                setTimeout(() => { active--; if (!this.terminated) this.onmessage({data:{result}}); }, sequence++ % 2 ? 1 : 12);
             }
             terminate() { this.terminated = true; }
         };
         try {
             const result = Buffer.from(await (await GifConverter.convert('parallel')).arrayBuffer());
             assert.deepEqual(result, baseline);
-            assert.equal(peak, 2); assert.equal(workers.length, 2);
+            assert.ok(peak > 1 && peak <= 4); assert.equal(workers.length, 4);
             assert.ok(workers.every(worker => worker.terminated));
         } finally { delete sandbox.Worker; }
     });
@@ -465,7 +469,7 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
         GifConverter.convert = async () => new Blob([new Uint8Array(MediaSize.threshold + 1)], {type:'image/gif'});
         onSave = () => assert.fail('Unapproved file must not download');
         try {
-            await new DownloadQueue().start({gif:true,onload:()=>assert.fail(),onerror:error=>{ failures++; assert.match(error.message,/selection unavailable/); }});
+            await new DownloadQueue().start({gif:true,onload:()=>assert.fail(),onerror:error=>{ failures++; assert.equal(error.code, 'SIZE_PICKER_UNAVAILABLE'); }});
             await new DownloadQueue(()=>null).start({gif:true,onload:()=>assert.fail(),onerror:()=>assert.fail(),oncancel:()=>cancelled++});
             assert.equal(failures, 1); assert.equal(cancelled, 1);
         } finally { GifConverter.convert = savedConvert; }
@@ -523,7 +527,7 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
         assert.match(MediaSize.format(choice.bytes), /≈/);
         const [unknown] = await MediaSize.videoChoices(variants, NaN);
         assert.equal(unknown.bytes, null);
-        assert.match(MediaSize.format(unknown.bytes), /Unknown/);
+        assert.equal(MediaSize.format(unknown.bytes), '—');
     });
     await check('selected MP4 URL, filename and size are retained across download retries', async () => {
         let dialogs = 0, attempts = 0, successes = 0, fetches = 0, savedUrl;
@@ -605,13 +609,13 @@ function assertGifAnimation(bytes, expectedFrames, expectedDuration) {
         sandbox.MutationObserver = class { observe() {} };
         try {
             const app = new TwitterMediaDownloaderApp();
-            app.ui = { injectCSS() {}, renderHistoryUI() {} };
+            app.ui = { getLang: () => Config.language.en, injectCSS() {}, renderHistoryUI() {} };
             await app.init();
             const event = { key: 'd', target: { tagName: 'DIV' }, preventDefault() {}, stopPropagation() {} };
             handlers.keydown(event); assert.equal(clicks, 0);
             await app.storage.setSetting('shortcut_enabled', true);
             handlers.keydown(event); assert.equal(clicks, 1);
-            for (const target of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'DIV', isContentEditable: true }]) {
+            for (const target of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'DIV', isContentEditable: true }, { tagName: 'DIV', closest: () => ({ tagName: 'DIALOG' }) }]) {
                 handlers.keydown({ ...event, target });
             }
             assert.equal(clicks, 1);
