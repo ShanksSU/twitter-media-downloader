@@ -9,10 +9,12 @@
 // @description:zh-TW  一鍵下載 Twitter/X 圖片和影片，支援自訂檔名與下載歷史紀錄。
 // @author      ShanksSU
 // @namespace    https://github.com/ShanksSU/twitter-media-downloader
-// @version     0.3.4
+// @version     0.4.2
 // @match       https://twitter.com/*
 // @match       https://x.com/*
 // @icon        https://www.google.com/s2/favicons?sz=64&domain=x.com
+// @grant       GM_registerMenuCommand
+// @grant       GM_unregisterMenuCommand
 // @grant       GM_setValue
 // @grant       GM_getValue
 // @grant       GM_download
@@ -28,24 +30,88 @@
 class Config {
     static AUTH_TOKEN = 'Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA';
     static defaultFilename = '{user-name}(@{user-id})_{index}';
+    static indexWidths = [2, 3, 4, 5, 6, 7, 8];
+    static defaultIndexPadding = { enabled: false, width: 3 };
+    static photoMime = { png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg' };
+    static languageOrder = ['en', 'ja', 'zh', 'zh-Hant'];
     static language = {
-        en: { download: 'Download', completed: 'Download Completed', settings: 'Settings', history: 'Download Log', empty: 'No history yet.', unknown_date: 'Unknown Date', saved: 'Saved', dialog: { title: 'Download Settings', save: 'Save', save_history: 'Remember download history', auto_bookmark: 'Auto Bookmark on Download', enable_shortcut: 'Enable Keyboard Shortcut', clear_history: 'Clear All History', clear_confirm: 'Clear all download history?', pattern: 'File Name Pattern', preview: 'Preview:', empty_pattern: 'Pattern cannot be empty.', reset: '(Reset)', custom_mode: '(Custom Mode)', tag_mode: '(Tag Mode)', shortcut: 'Keyboard Shortcut:', tags: { '{user-name}': 'User Name', '{user-id}': 'User ID', '{status-id}': 'Tweet ID', '{date-time}': 'Time (UTC)', '{date-time-local}': 'Time (Local)', '{full-text}': 'Full Text', '{fav-count}': 'Likes', '{file-type}': 'Media Type', '{file-name}': 'Original Filename', '{media-count}': 'Media Count', '{index}': 'Index', '{rt-user-name}': 'RT User Name', '{rt-user-id}': 'RT User ID' } }, table: { thumb: 'Thumb', user: 'User', type: 'Type', size: 'Size', postTime: 'Post Time', downTime: 'Download Time', action: 'Action', go: 'Go', del: 'Delete' } },
-        ja: { download: 'ダウンロード', completed: 'ダウンロード完了', settings: '設定', history: 'ダウンロード履歴', empty: '履歴はありません。', unknown_date: '日付不明', saved: '保存しました', dialog: { title: 'ダウンロード設定', save: '保存', save_history: 'ダウンロード履歴を保存する', auto_bookmark: 'ダウンロード時に自動ブックマーク', enable_shortcut: 'キーボードショートカットを有効にする', clear_history: '履歴をクリア', clear_confirm: 'ダウンロード履歴を削除する？', pattern: 'ファイル名パターン', preview: 'プレビュー:', empty_pattern: 'パターンは空にできません。', reset: '(リセット)', custom_mode: '(カスタム)', tag_mode: '(タグモード)', shortcut: 'ショートカットキー:', tags: { '{user-name}': 'ユーザー名', '{user-id}': 'ユーザーID', '{status-id}': 'ツイートID', '{date-time}': '時間 (UTC)', '{date-time-local}': '時間 (ローカル)', '{full-text}': 'ツイート本文', '{fav-count}': 'いいね数', '{file-type}': 'メディア種類', '{file-name}': '元のファイル名', '{media-count}': 'メディア数', '{index}': 'インデックス', '{rt-user-name}': 'RT ユーザー名', '{rt-user-id}': 'RT ユーザーID' } }, table: { thumb: 'サムネ', user: 'ユーザー', type: '種類', size: 'サイズ', postTime: '投稿時間', downTime: '保存時間', action: 'アクション', go: '開く', del: '削除' } },
-        zh: { download: '下载', completed: '下载完成', settings: '设置', history: '下载记录', empty: '暂无记录。', unknown_date: '未知时间', saved: '已保存', dialog: { title: '下载设置', save: '保存', save_history: '保存下载记录', auto_bookmark: '下载时自动加入书签', enable_shortcut: '启用快捷键', clear_history: '(清除)', clear_confirm: '确认要清除下载记录？', pattern: '文件名格式', preview: '预览:', empty_pattern: '文件名格式不能为空。', reset: '(重置)', custom_mode: '(自订模式)', tag_mode: '(标签模式)', shortcut: '快捷键设定:', tags: { '{user-name}': '用户名称', '{user-id}': '用户账号', '{status-id}': '推文 ID', '{date-time}': '时间 (UTC)', '{date-time-local}': '时间 (本地)', '{full-text}': '推文內文', '{fav-count}': '点赞数', '{file-type}': '媒体类型', '{file-name}': '原始文件名', '{media-count}': '媒体总数', '{index}': '序号', '{rt-user-name}': '转帖者名称', '{rt-user-id}': '转帖者账号' } }, table: { thumb: '缩图', user: '用户', type: '类型', size: '大小', postTime: '贴文时间', downTime: '下载时间', action: '动作', go: '前往', del: '删除' } },
-        'zh-Hant': { download: '下載', completed: '下載完成', settings: '設置', history: '下載紀錄', empty: '暫無紀錄。', unknown_date: '未知時間', saved: '已保存', dialog: { title: '下載設置', save: '保存', save_history: '保存下載記錄', auto_bookmark: '下載時自動加入書籤', enable_shortcut: '啟用快捷鍵', clear_history: '(清除)', clear_confirm: '確認要清除下載記錄？', pattern: '文件名規則', preview: '預覽:', empty_pattern: '文件名規則不能為空。', reset: '(重置)', custom_mode: '(自訂模式)', tag_mode: '(標籤模式)', shortcut: '快捷鍵設定:', tags: { '{user-name}': '使用者名稱', '{user-id}': '使用者帳號', '{status-id}': '推文 ID', '{date-time}': '時間 (UTC)', '{date-time-local}': '時間 (本地)', '{full-text}': '推文內文', '{fav-count}': '喜歡數量', '{file-type}': '媒體類型', '{file-name}': '原始檔名', '{media-count}': '媒體總數', '{index}': '排序序號', '{rt-user-name}': 'RT User Name', '{rt-user-id}': 'RT User ID' } }, table: { thumb: '縮圖', user: '用戶', type: '類型', size: '大小', postTime: '貼文時間', downTime: '下載時間', action: '動作', go: '前往', del: '刪除' } }
+        hide_history_button: ['Hide Download Log Button', 'ダウンロード履歴ボタンを非表示', '隐藏下载记录按钮', '隱藏下載紀錄按鈕'],
+        show_history_button: ['Show Download Log Button', 'ダウンロード履歴ボタンを表示', '显示下载记录按钮', '顯示下載紀錄按鈕'],
+        download: ['Download', 'ダウンロード', '下载', '下載'],
+        completed: ['Download Completed', 'ダウンロード完了', '下载完成', '下載完成'],
+        settings: ['Settings', '設定', '设置', '設置'],
+        history: ['Download Log', 'ダウンロード履歴', '下载记录', '下載紀錄'],
+        empty: ['No history yet.', '履歴はありません。', '暂无记录。', '暫無紀錄。'],
+        unknown_date: ['Unknown Date', '日付不明', '未知时间', '未知時間'],
+        saved: ['Saved', '保存しました', '已保存', '已保存'],
+        dialog: {
+            title: ['Download Settings', 'ダウンロード設定', '下载设置', '下載設置'],
+            index_padding: ['Pad index with zeros', '連番をゼロ埋め', '序号补零', '序號補零'],
+            index_width: ['Minimum digits', '最小桁数', '最少位数', '最少位數'],
+            photo_format: ['Photo format', '画像形式', '图片格式', '圖片格式'],
+            original_format: ['Original format', '元の形式', '原始格式', '原始格式'],
+            save: ['Save', '保存', '保存', '保存'],
+            save_history: ['Remember download history', 'ダウンロード履歴を保存する', '保存下载记录', '保存下載記錄'],
+            auto_bookmark: ['Auto Bookmark on Download', 'ダウンロード時に自動ブックマーク', '下载时自动加入书签', '下載時自動加入書籤'],
+            download_subfolder: ['Download to a subfolder of the download directory (Beta)', 'ダウンロード先のサブフォルダーに保存 (Beta)', '下载至根目录下子文件夹 (Beta)', '下載至根目錄下子資料夾 (Beta)'],
+            enable_shortcut: ['Enable Keyboard Shortcut', 'キーボードショートカットを有効にする', '启用快捷键', '啟用快捷鍵'],
+            clear_history: ['Clear All History', '履歴をクリア', '(清除)', '(清除)'],
+            clear_confirm: ['Clear all download history?', 'ダウンロード履歴を削除する？', '确认要清除下载记录？', '確認要清除下載記錄？'],
+            pattern: ['File Name Pattern', 'ファイル名パターン', '文件名格式', '文件名規則'],
+            preview: ['Preview:', 'プレビュー:', '预览:', '預覽:'],
+            empty_pattern: ['Pattern cannot be empty.', 'パターンは空にできません。', '文件名格式不能为空。', '文件名規則不能為空。'],
+            reset: ['(Reset)', '(リセット)', '(重置)', '(重置)'],
+            custom_mode: ['(Custom Mode)', '(カスタム)', '(自订模式)', '(自訂模式)'],
+            tag_mode: ['(Tag Mode)', '(タグモード)', '(标签模式)', '(標籤模式)'],
+            shortcut: ['Keyboard Shortcut:', 'ショートカットキー:', '快捷键设定:', '快捷鍵設定:'],
+            tags: {
+                '{user-name}': ['User Name', 'ユーザー名', '用户名称', '使用者名稱'],
+                '{user-id}': ['User ID', 'ユーザーID', '用户账号', '使用者帳號'],
+                '{status-id}': ['Tweet ID', 'ツイートID', '推文 ID', '推文 ID'],
+                '{date-time}': ['Time (UTC)', '時間 (UTC)', '时间 (UTC)', '時間 (UTC)'],
+                '{date-time-local}': ['Time (Local)', '時間 (ローカル)', '时间 (本地)', '時間 (本地)'],
+                '{full-text}': ['Full Text', 'ツイート本文', '推文內文', '推文內文'],
+                '{fav-count}': ['Likes', 'いいね数', '点赞数', '喜歡數量'],
+                '{file-type}': ['Media Type', 'メディア種類', '媒体类型', '媒體類型'],
+                '{file-name}': ['Original Filename', '元のファイル名', '原始文件名', '原始檔名'],
+                '{media-count}': ['Media Count', 'メディア数', '媒体总数', '媒體總數'],
+                '{index}': ['Index', 'インデックス', '序号', '排序序號'],
+                '{rt-user-name}': ['RT User Name', 'RT ユーザー名', '转帖者名称', 'RT User Name'],
+                '{rt-user-id}': ['RT User ID', 'RT ユーザーID', '转帖者账号', 'RT User ID'],
+            },
+        },
+        table: {
+            thumb: ['Thumb', 'サムネ', '缩图', '縮圖'],
+            user: ['User', 'ユーザー', '用户', '用戶'],
+            type: ['Type', '種類', '类型', '類型'],
+            size: ['Size', 'サイズ', '大小', '大小'],
+            postTime: ['Post Time', '投稿時間', '贴文时间', '貼文時間'],
+            downTime: ['Download Time', '保存時間', '下载时间', '下載時間'],
+            action: ['Action', 'アクション', '动作', '動作'],
+            go: ['Go', '開く', '前往', '前往'],
+            del: ['Delete', '削除', '删除', '刪除'],
+        },
     };
 
     static logIconUri = `data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'%3E%3C/path%3E%3Cpolyline points='14 2 14 8 20 8'%3E%3C/polyline%3E%3Cline x1='16' y1='13' x2='8' y2='13'%3E%3C/line%3E%3Cline x1='16' y1='17' x2='8' y2='17'%3E%3C/line%3E%3Cpolyline points='10 9 9 9 8 9'%3E%3C/polyline%3E%3C/svg%3E`;
 
     static media_btn_css = `
         .tmd-down {margin-left: 12px; order: 99; position: relative;}
+        .tmd-down.tmd-post {display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 32px; margin: 0; padding: 0; flex: 0 0 auto; align-self: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer;}
+        .tmd-down.tmd-post:hover {background-color: rgba(255, 215, 0, 0.1);}
+        .tmd-down.tmd-post:active {background-color: rgba(255, 215, 0, 0.2);}
+        .tmd-down.tmd-post.completed:hover {background-color: rgba(0, 186, 124, 0.2);}
         .tmd-down:hover > div > div > div > div {color: #FFD700;}
         .tmd-down:hover > div > div > div > div > div {background-color: rgba(255, 215, 0, 0.1);}
         .tmd-down:active > div > div > div > div > div {background-color: rgba(255, 215, 0, 0.2);}
         .tmd-down:hover svg {color: #FFD700;}
         .tmd-down:hover div:first-child:not(:last-child) {background-color: rgba(255, 215, 0, 0.1);}
         .tmd-down:active div:first-child:not(:last-child) {background-color: rgba(255, 215, 0, 0.2);}
+
         .tmd-down.tmd-media {position: absolute; right: 0;}
+        [id^="urt:photos:"] div[role="listitem"] {position: relative;}
+        [id^="urt:photos:"] div[role="listitem"] > .tmd-media {top: 0; z-index: 1; cursor: pointer;}
+
         .tmd-down.tmd-media > div {display: flex; border-radius: 99px; margin: 2px;}
         .tmd-down.tmd-media > div > div {display: flex; margin: 6px; color: #fff;}
         .tmd-down.tmd-media:hover > div {background-color: rgba(255,255,255, 0.6);}
@@ -100,7 +166,7 @@ class Config {
             animation: tmd-burst-anim 0.6s ease-out forwards;
             pointer-events: none;
         }
-        .tmd-down.tmd-img {position: absolute; right: 0; bottom: 0; display: none !important;}
+        .tmd-down.tmd-img {position: absolute; right: 0; bottom: 0; display: none !important; background: transparent; border: 0; padding: 0;}
         .tmd-down.tmd-img > div {display: flex; border-radius: 99px; margin: 2px; background-color: rgba(255,255,255, 0.6);}
         .tmd-down.tmd-img > div > div {display: flex; margin: 6px; color: #fff !important;}
         .tmd-down.tmd-img:not(:hover) > div > div {filter: drop-shadow(0 0 1px #000);}
@@ -121,13 +187,14 @@ class Config {
         .tmd-icon-btn.danger {color: #f4212e;}
         .tmd-icon-btn.danger:hover {color: #c50f1a;}
         .tmd-modal-content {overflow-y: auto; max-height: 60vh; padding: 0;}
-        .tmd-modal-settings {padding: 20px; overflow-y: auto; max-height: 60vh;}
+        .tmd-modal-settings {padding: 20px; overflow-y: auto; max-height: 70vh;}
         .tmd-empty-text {text-align: center; color: #536471; margin: 20px 0; padding: 20px;}
         .tmd-modal-content::-webkit-scrollbar, .tmd-table-wrapper::-webkit-scrollbar {width: 8px; height: 8px;}
         .tmd-modal-content::-webkit-scrollbar-track, .tmd-table-wrapper::-webkit-scrollbar-track {background: #ffffff; border-radius: 4px;}
         .tmd-modal-content::-webkit-scrollbar-thumb, .tmd-table-wrapper::-webkit-scrollbar-thumb {background: #cccccc; border-radius: 4px;}
         .tmd-modal-content::-webkit-scrollbar-thumb:hover, .tmd-table-wrapper::-webkit-scrollbar-thumb:hover {background: #b3b3b3;}
-        select.tmd-lang-select { background: #fff; color: #0f1419; border: 1px solid #cfd9de; border-radius: 4px; padding: 4px; font-size: 13px; outline: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        select.tmd-lang-select, select.tmd-format-select { background: #fff; color: #0f1419; border: 1px solid #cfd9de; border-radius: 4px; padding: 4px; font-size: 13px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        select.tmd-lang-select { outline: none; }
         .tmd-dark-theme { background-color: #15202b; color: #fff; border: 1px solid #38444d; box-shadow: 0 4px 12px rgba(255,255,255,0.05); }
         .tmd-dark-theme .tmd-modal-header { background: #1e2732; border-bottom: 1px solid #38444d; }
         .tmd-dark-theme .tmd-icon-btn { color: #8899a6; }
@@ -144,7 +211,7 @@ class Config {
         .tmd-dark-theme .tmd-tag-btn { background: #1e2732; border-color: #38444d; color: #8899a6; }
         .tmd-dark-theme .tmd-tag-btn:hover { background: #2c3640; color: #1d9bf0; border-color: #1d9bf0; }
         .tmd-dark-theme .tmd-preview-box { background: #1e2732; border-color: #38444d; color: #fff; }
-        .tmd-dark-theme select.tmd-lang-select { background: #1e2732; color: #fff; border-color: #38444d; }
+        .tmd-dark-theme select.tmd-lang-select, .tmd-dark-theme select.tmd-format-select { background: #1e2732; color: #fff; border-color: #38444d; }
         .tmd-dark-theme .tmd-modal-content::-webkit-scrollbar-track, .tmd-dark-theme .tmd-table-wrapper::-webkit-scrollbar-track {background: #15202b;}
         .tmd-dark-theme .tmd-modal-content::-webkit-scrollbar-thumb, .tmd-dark-theme .tmd-table-wrapper::-webkit-scrollbar-thumb {background: #38444d;}
         .tmd-dark-theme .tmd-modal-content::-webkit-scrollbar-thumb:hover, .tmd-dark-theme .tmd-table-wrapper::-webkit-scrollbar-thumb:hover {background: #8899a6;}
@@ -161,13 +228,7 @@ class Config {
         .tmd-table { width: max-content; min-width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; font-family: sans-serif; white-space: nowrap; }
         .tmd-table th, .tmd-table td { border-bottom: 1px solid #eff3f4; vertical-align: middle; }
 
-        .tmd-table td {
-            padding: 10px 15px;
-            max-width: 10px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
+        .tmd-table td { padding: 10px 15px; max-width: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .tmd-table td:last-child { max-width: none; overflow: visible; }
         .tmd-table th { background: #f7f9f9; color: #536471; position: sticky; top: 0; z-index: 10; font-weight: bold; box-shadow: 0 1px 0 #eff3f4; padding: 0; }
@@ -189,6 +250,10 @@ class Config {
     `;
 
     static settings_form_css = `
+        .tmd-photo-format {display: inline-flex; align-items: center; gap: 10px; font-size: 15px;}
+        .tmd-index-row {display: flex; align-items: center; gap: 12px; font-size: 15px;}
+        .tmd-index-row .tmd-checkbox-label {margin-bottom: 0;}
+        .tmd-index-width {display: inline-flex; align-items: center; gap: 6px;}
         .tmd-checkbox-label {display: flex; align-items: center; margin-bottom: 20px; cursor: pointer; font-size: 15px;}
         .tmd-checkbox-label input {margin-right: 10px; cursor: pointer; width: 16px; height: 16px;}
         .tmd-pattern-header {display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;}
@@ -224,6 +289,10 @@ class Config {
         .tmd-dark-theme .tmd-textarea { background: #000; border-color: #38444d; color: #fff; }
         .tmd-dark-theme .tmd-tag-btn { background: #1e2732; border-color: #38444d; color: #8899a6; }
         .tmd-dark-theme .tmd-tag-btn:hover { background: #2c3640; color: #1d9bf0; border-color: #1d9bf0; }
+        .tmd-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; max-width: 800px;}
+        .tmd-preview-row > .tmd-preview-box,
+        .tmd-preview-row > .tmd-preview-error { flex: 1; min-width: 0; margin: 0;}
+        .tmd-preview-row > .tmd-btn-save { flex: 0 0 8em; box-sizing: border-box; padding: 8px; margin: 0; white-space: nowrap; }
     `;
 
     static svg = `
@@ -257,6 +326,39 @@ class Config {
 
 
 class Utils {
+    static formatIndex(index, padding) {
+        return padding.enabled ? String(index).padStart(padding.width, '0') : String(index);
+    }
+
+    static async convertPhoto(source, format) {
+        const mime = Config.photoMime[format];
+        const bytes = new Uint8Array(await source.slice(0, 12).arrayBuffer());
+        const header = String.fromCharCode(...bytes);
+        const sameFormat = (format === 'jpg' && header.startsWith('\xff\xd8\xff'))
+        || (format === 'png' && header.startsWith('\x89PNG\r\n\x1a\n'))
+        || (format === 'webp' && header.startsWith('RIFF') && header.slice(8) === 'WEBP');
+        if (sameFormat) return source.slice(0, source.size, mime);
+
+        const bitmap = await createImageBitmap(source);
+        const canvas = document.createElement('canvas');
+        try {
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const ctx = canvas.getContext('2d');
+            if (format === 'jpg') {
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.drawImage(bitmap, 0, 0);
+            const result = await new Promise(resolve => canvas.toBlob(resolve, mime, 0.92));
+            if (result?.type !== mime) throw new Error('Unable to encode ' + format.toUpperCase());
+            return result;
+        } finally {
+            bitmap.close();
+            canvas.width = canvas.height = 0;
+        }
+    }
+
     static getCookie(name) {
         let cookies = {};
         document.cookie.split(';').filter(n => n.includes('=')).forEach(n => {
@@ -291,7 +393,10 @@ class StorageManager {
         this.history = [];
         this.saveHistoryFlag = true;
         this.autoBookmarkFlag = false;
+        this.downloadSubfolderFlag = false;
+        this.photoFormat = 'original';
         this.shortcutEnabledFlag = false;
+        this.indexPadding = Config.defaultIndexPadding;
         this.filenamePattern = Config.defaultFilename;
         this.shortcutKey = 'D';
         this.theme = 'light';
@@ -303,7 +408,15 @@ class StorageManager {
         this.history = rawHistory.map(item => typeof item === 'string' ? { id: item, time: null } : item);
         this.saveHistoryFlag = await GM_getValue('save_history', true);
         this.autoBookmarkFlag = await GM_getValue('auto_bookmark', false);
+        this.downloadSubfolderFlag = await GM_getValue('download_subfolder', false);
+        const photoFormat = await GM_getValue('photo_format', 'original');
+        this.photoFormat = Object.hasOwn(Config.photoMime, photoFormat) ? photoFormat : 'original';
         this.shortcutEnabledFlag = await GM_getValue('shortcut_enabled', false);
+        const padding = await GM_getValue('index_padding', Config.defaultIndexPadding);
+        this.indexPadding = {
+            enabled: padding?.enabled === true,
+            width: Config.indexWidths.includes(padding?.width) ? padding.width : Config.defaultIndexPadding.width
+        };
         this.filenamePattern = await GM_getValue('filename', Config.defaultFilename);
         this.shortcutKey = await GM_getValue('shortcut_key', 'D');
         this.theme = await GM_getValue('tmd_theme', 'light');
@@ -314,7 +427,10 @@ class StorageManager {
         await GM_setValue(key, value);
         if (key === 'save_history') this.saveHistoryFlag = value;
         if (key === 'auto_bookmark') this.autoBookmarkFlag = value;
+        if (key === 'download_subfolder') this.downloadSubfolderFlag = value;
+        if (key === 'photo_format') this.photoFormat = value;
         if (key === 'shortcut_enabled') this.shortcutEnabledFlag = value;
+        if (key === 'index_padding') this.indexPadding = value;
         if (key === 'filename') this.filenamePattern = value;
         if (key === 'shortcut_key') this.shortcutKey = value;
         if (key === 'tmd_theme') this.theme = value;
@@ -411,8 +527,176 @@ class TwitterAPI {
 }
 
 
+class AnimatedGif {
+    // Return a local color table and one palette index per pixel.
+    static indexFrame(rgba) {
+        const histogram = new Map();
+        const pixels = new Uint8Array(rgba.length / 4);
+        const bins = new Uint16Array(pixels.length);
+        for (let p = 0; p < pixels.length; p++) {
+            const i = p * 4;
+            const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+            const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+            bins[p] = key;
+            let bin = histogram.get(key);
+            if (!bin) {
+                bin = { key, rgb: [0, 0, 0], count: 0 };
+                histogram.set(key, bin);
+            }
+            bin.rgb[0] += r;
+            bin.rgb[1] += g;
+            bin.rgb[2] += b;
+            bin.count++;
+        }
+        const colors = [...histogram.values()];
+        for (const color of colors) color.rgb = color.rgb.map(sum => sum / color.count);
+        const palette = new Uint8Array(256 * 3);
+        const lookup = new Uint8Array(32768);
+        let entries = 0;
+        function partition(group, depth) {
+            if (group.length === 1 || depth === 8) {
+                const sums = [0, 0, 0];
+                let count = 0;
+                for (const color of group) {
+                    lookup[color.key] = entries;
+                    count += color.count;
+                    for (let c = 0; c < 3; c++) sums[c] += color.rgb[c] * color.count;
+                }
+                palette.set(sums.map(sum => Math.round(sum / count)), entries++ * 3);
+                return;
+            }
+            const low = [255, 255, 255], high = [0, 0, 0];
+            for (const { rgb } of group) {
+                for (let c = 0; c < 3; c++) {
+                    low[c] = Math.min(low[c], rgb[c]);
+                    high[c] = Math.max(high[c], rgb[c]);
+                }
+            }
+            const ranges = high.map((value, c) => value - low[c]);
+            const channel = ranges.indexOf(Math.max(...ranges));
+            group.sort((a, b) => a.rgb[channel] - b.rgb[channel]);
+            const mid = group.length >> 1;
+            partition(group.slice(0, mid), depth + 1);
+            partition(group.slice(mid), depth + 1);
+        }
+        partition(colors, 0);
+        for (let p = 0; p < pixels.length; p++) pixels[p] = lookup[bins[p]];
+        return { palette, pixels };
+    }
+
+    static compress(pixels) {
+        const clear = 256, end = 257;
+        const dictionary = new Map();
+        let next = 258, width = 9;
+        const packed = new Uint8Array(pixels.length * 2 + 8);
+        let length = 0, buffer = 0, bits = 0;
+        function emit(code) {
+            buffer |= code << bits;
+            bits += width;
+            while (bits >= 8) {
+                packed[length++] = buffer & 255;
+                buffer >>>= 8;
+                bits -= 8;
+            }
+        }
+        emit(clear);
+        let prefix = pixels[0];
+        for (let i = 1; i < pixels.length; i++) {
+            const symbol = pixels[i];
+            const key = prefix * 256 + symbol;
+            const match = dictionary.get(key);
+            if (match !== undefined) {
+                prefix = match;
+                continue;
+            }
+            emit(prefix);
+            if (next < 4096) {
+                dictionary.set(key, next++);
+                if (next > (1 << width) && width < 12) width++;
+            } else {
+                emit(clear);
+                dictionary.clear();
+                next = 258;
+                width = 9;
+            }
+            prefix = symbol;
+        }
+        emit(prefix);
+        if (next === (1 << width) && width < 12) width++;
+        emit(end);
+        if (bits) packed[length++] = buffer & 255;
+        // GIF image data uses length-prefixed blocks of up to 255 bytes.
+        const blocks = new Uint8Array(2 + length + Math.ceil(length / 255));
+        blocks[0] = 8;
+        let offset = 1;
+        for (let start = 0; start < length; start += 255) {
+            const chunk = packed.subarray(start, Math.min(start + 255, length));
+            blocks[offset++] = chunk.length;
+            blocks.set(chunk, offset);
+            offset += chunk.length;
+        }
+        return blocks;
+    }
+
+    static waitForVideo(video, event, update) {
+        return new Promise((resolve, reject) => {
+            const finish = error => {
+                clearTimeout(timer);
+                video.removeEventListener(event, ready);
+                video.removeEventListener('error', failed);
+                if (error) reject(error);
+                else resolve();
+            };
+            const ready = () => finish();
+            const failed = () => finish(new Error('GIF video decoding failed'));
+            const timer = setTimeout(() => finish(new Error('GIF video decoding timed out')), 30000);
+            video.addEventListener(event, ready);
+            video.addEventListener('error', failed);
+            try { update(); } catch (error) { finish(error); }
+        });
+    }
+
+    static async fromBlob(source) {
+        if (/^GIF8[79]a$/.test(await source.slice(0, 6).text())) return source.slice(0, source.size, 'image/gif');
+        const video = document.createElement('video');
+        const url = URL.createObjectURL(source);
+        try {
+            video.preload = 'auto';
+            video.muted = true;
+            await this.waitForVideo(video, 'loadeddata', () => { video.src = url; });
+            const { videoWidth: w, videoHeight: h, duration } = video;
+            if (!w || !h || w > 65535 || h > 65535 || !Number.isFinite(duration) || duration <= 0)
+                throw new Error('Invalid GIF source dimensions or duration');
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const size = [w & 255, w >> 8, h & 255, h >> 8];
+            const parts = ['GIF89a', Uint8Array.from([...size, 0x70, 0, 0, 0x21, 0xff, 11]),
+                           'NETSCAPE2.0', Uint8Array.of(3, 1, 0, 0, 0)];
+            const frames = Math.max(1, Math.round(duration * 15));
+            for (let i = 0; i < frames; i++) {
+                const time = i * duration / frames;
+                if (i) await this.waitForVideo(video, 'seeked', () => { video.currentTime = time; });
+                ctx.drawImage(video, 0, 0);
+                const { palette, pixels } = this.indexFrame(ctx.getImageData(0, 0, w, h).data);
+                const delay = Math.max(1, Math.round((i + 1) * duration * 100 / frames) - Math.round(time * 100));
+                parts.push(Uint8Array.from([0x21, 0xf9, 4, 4, delay & 255, delay >> 8, 0, 0,
+                                            0x2c, 0, 0, 0, 0, ...size, 0x87]), palette, this.compress(pixels));
+            }
+            parts.push(Uint8Array.of(0x3b));
+            return new Blob(parts, { type: 'image/gif' });
+        } finally {
+            video.removeAttribute('src');
+            video.load();
+            URL.revokeObjectURL(url);
+        }
+    }
+}
+
 class DownloadQueue {
-    constructor() {
+    constructor(storage) {
+        this.storage = storage;
         this.tasks = [];
         this.thread = 0;
         this.max_thread = 2;
@@ -436,18 +720,26 @@ class DownloadQueue {
         this.next();
     }
 
-    // start(task) {
-    //     return new Promise(resolve => {
-    //         GM_download({
-    //             url: task.url,
-    //             name: task.name,
-    //             onload: () => { task.onload(); resolve(); },
-    //             onerror: r => { task.onerror(r); this.retry(task); resolve(); },
-    //             ontimeout: r => { task.onerror(r); this.retry(task); resolve(); }
-    //         });
-    //     });
-    // }
     start(task) {
+        if (task.animatedGif || task.photoFormat) return this.startWithBlob(task, this.storage.downloadSubfolderFlag);
+        return this.storage.downloadSubfolderFlag
+            ? this.startWithGMDownload(task)
+        : this.startWithBlob(task);
+    }
+
+    startWithGMDownload(task) {
+        return new Promise(resolve => {
+            GM_download({
+                url: task.url,
+                name: task.name,
+                onload: () => { task.onload(); resolve(); },
+                onerror: r => { task.onerror(r); this.retry(task); resolve(); },
+                ontimeout: r => { task.onerror(r); this.retry(task); resolve(); }
+            });
+        });
+    }
+
+    startWithBlob(task, saveToSubfolder = false) {
         return new Promise(resolve => {
             let finished = false;
 
@@ -457,7 +749,7 @@ class DownloadQueue {
 
                 console.error('[TMD] Download failed:', error);
                 task.onerror(error);
-                this.retry(task);
+                if (!task.animatedGif && !task.photoFormat) this.retry(task);
                 resolve();
             };
 
@@ -467,11 +759,11 @@ class DownloadQueue {
                 responseType: 'blob',
                 timeout: 120000,
 
-                onload: response => {
+                onload: async response => {
                     if (
                         response.status < 200 ||
                         response.status >= 300 ||
-                        !(response.response instanceof Blob)
+                        !response.response || typeof response.response.size !== 'number'
                     ) {
                         fail({
                             error: 'blob_fetch_failed',
@@ -481,23 +773,18 @@ class DownloadQueue {
                     }
 
                     try {
-                        const blobUrl = URL.createObjectURL(response.response);
-
-                        const link = document.createElement('a');
-                        link.href = blobUrl;
-                        link.download = task.name;
-                        link.style.display = 'none';
-
-                        document.documentElement.appendChild(link);
-                        link.click();
-                        link.remove();
-
-                        setTimeout(() => {
-                            URL.revokeObjectURL(blobUrl);
-                        }, 60000);
-
+                        let blob = response.response;
+                        if (task.animatedGif) blob = await AnimatedGif.fromBlob(blob);
+                        if (task.photoFormat) blob = await Utils.convertPhoto(blob, task.photoFormat);
+                        if (saveToSubfolder) {
+                            await new Promise((done, reject) => GM_download({
+                                url: blob, name: task.name, onload: done, onerror: reject, ontimeout: reject
+                            }));
+                        } else {
+                            this.saveBlob(blob, task.name);
+                        }
                         finished = true;
-                        task.onload();
+                        task.onload(task.animatedGif || task.photoFormat ? blob.size : 0);
                         resolve();
                     } catch (error) {
                         fail(error);
@@ -508,6 +795,22 @@ class DownloadQueue {
                 ontimeout: fail
             });
         });
+    }
+
+    saveBlob(blob, name) {
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = name;
+        link.style.display = 'none';
+
+        try {
+            document.documentElement.appendChild(link);
+            link.click();
+        } finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        }
     }
 
     retry(task) {
@@ -522,11 +825,51 @@ class DownloadQueue {
 class UIManager {
     constructor(app) {
         this.app = app;
-        this.lang = Config.language[document.documentElement.lang] || Config.language.en;
+        this.lang = this.getLang();
     }
 
     injectCSS() {
         document.head.insertAdjacentHTML('beforeend', `<style>${Config.media_btn_css}${Config.modal_structure_css}${Config.history_log_css}${Config.settings_form_css}</style>`);
+    }
+
+    async registerHistoryMenu() {
+        const storageKey = 'tmd_show_history_button';
+        let visible = await GM_getValue(storageKey, true);
+        let menuId;
+
+        GM_addStyle(`
+            html.tmd-hide-history-btn .tmd-history-btn {
+                display: none !important;
+            }
+        `);
+
+        const updateMenu = () => {
+            const lang = this.getLang();
+
+            document.documentElement.classList.toggle(
+                'tmd-hide-history-btn',
+                !visible
+            );
+
+            if (menuId !== undefined && menuId !== null) {
+                GM_unregisterMenuCommand(menuId);
+            }
+
+            menuId = GM_registerMenuCommand(
+                visible
+                ? lang.hide_history_button
+                : lang.show_history_button,
+                async () => {
+                    const nextVisible = !visible;
+                    await GM_setValue(storageKey, nextVisible);
+                    visible = nextVisible;
+                    updateMenu();
+                }
+            );
+        };
+
+        this.updateHistoryMenu = updateMenu;
+        updateMenu();
     }
 
     setButtonStatus(btn, css, title) {
@@ -638,28 +981,28 @@ class UIManager {
 
             document.querySelectorAll('[data-testid="BottomBar"]')
                 .forEach(bar => {
-                    if (!isVisible(bar)) return;
+                if (!isVisible(bar)) return;
 
-                    const rect = bar.getBoundingClientRect();
+                const rect = bar.getBoundingClientRect();
 
-                    if (
-                        rect.width <= 0 ||
-                        rect.height <= 0 ||
-                        rect.bottom <= 0 ||
-                        rect.top >= viewportHeight ||
-                        rect.right <= 0 ||
-                        rect.left >= viewportWidth
-                    ) {
-                        return;
-                    }
+                if (
+                    rect.width <= 0 ||
+                    rect.height <= 0 ||
+                    rect.bottom <= 0 ||
+                    rect.top >= viewportHeight ||
+                    rect.right <= 0 ||
+                    rect.left >= viewportWidth
+                ) {
+                    return;
+                }
 
-                    hasBottomBar = true;
+                hasBottomBar = true;
 
-                    bottomOffset = Math.max(
-                        bottomOffset,
-                        Math.ceil(viewportHeight - Math.max(0, rect.top))
-                    );
-                });
+                bottomOffset = Math.max(
+                    bottomOffset,
+                    Math.ceil(viewportHeight - Math.max(0, rect.top))
+                );
+            });
 
             if (this.historyBtn.classList.contains('tmd-compact') !== hasBottomBar) {
                 this.historyBtn.classList.toggle(
@@ -669,7 +1012,7 @@ class UIManager {
             }
 
             const bottom =
-                `calc(16px + max(${bottomOffset}px, env(safe-area-inset-bottom, 0px)))`;
+                  `calc(16px + max(${bottomOffset}px, env(safe-area-inset-bottom, 0px)))`;
 
             if (bottom !== lastBottom) {
                 this.historyBtn.style.bottom = bottom;
@@ -701,11 +1044,20 @@ class UIManager {
     }
 
     getLang() {
-        let pref = this.app.storage.lang;
-        if (pref !== 'auto' && Config.language[pref]) {
-            return Config.language[pref];
+        const languages = Config.languageOrder;
+        const preference = this.app.storage.lang;
+        const locale = languages.includes(preference) ? preference : document.documentElement.lang;
+        const index = languages.includes(locale) ? languages.indexOf(locale) : languages.indexOf('en');
+
+        function selectTranslations(group) {
+            const result = {};
+            for (const [key, value] of Object.entries(group)) {
+                result[key] = Array.isArray(value) ? value[index] : selectTranslations(value);
+            }
+            return result;
         }
-        return Config.language[document.documentElement.lang] || Config.language.en;
+
+        return selectTranslations(Config.language);
     }
 
     showModal(startView = 'history') {
@@ -756,6 +1108,7 @@ class UIManager {
 
         langSelect.onchange = async () => {
             await this.app.storage.setSetting('tmd_lang', langSelect.value);
+            this.updateHistoryMenu?.();
             wapper.remove();
             this.showModal(currentView);
         };
@@ -798,6 +1151,16 @@ class UIManager {
         left_checkbox_group.style.flexDirection = 'column';
         left_checkbox_group.style.gap = '10px';
 
+        const photoFormatLabel = $element(left_checkbox_group, 'label', 'tmd-photo-format');
+        $element(photoFormatLabel, 'span', '', dialogLang.photo_format);
+        const photoFormatSelect = $element(photoFormatLabel, 'select', 'tmd-format-select');
+        $element(photoFormatSelect, 'option', '', dialogLang.original_format).value = 'original';
+        for (const format of Object.keys(Config.photoMime)) {
+            const name = format === 'webp' ? 'WebP' : format.toUpperCase();
+            $element(photoFormatSelect, 'option', '', name).value = format;
+        }
+        photoFormatSelect.value = this.app.storage.photoFormat;
+
         let save_history_label = $element(left_checkbox_group, 'label', 'tmd-checkbox-label');
         save_history_label.style.marginBottom = '0';
         let save_history_input = $element(save_history_label, 'input');
@@ -811,6 +1174,30 @@ class UIManager {
         auto_bookmark_input.type = 'checkbox';
         auto_bookmark_input.checked = this.app.storage.autoBookmarkFlag;
         $element(auto_bookmark_label, 'span', '', dialogLang.auto_bookmark || 'Auto Bookmark');
+
+        let download_subfolder_label = $element(left_checkbox_group, 'label', 'tmd-checkbox-label');
+        download_subfolder_label.style.marginBottom = '0';
+        let download_subfolder_input = $element(download_subfolder_label, 'input');
+        download_subfolder_input.type = 'checkbox';
+        download_subfolder_input.checked = this.app.storage.downloadSubfolderFlag;
+        $element(download_subfolder_label, 'span', '', dialogLang.download_subfolder || '下载至根目录下子文件夹');
+
+        const indexRow = $element(left_checkbox_group, 'div', 'tmd-index-row');
+        const indexLabel = $element(indexRow, 'label', 'tmd-checkbox-label');
+        const indexToggle = $element(indexLabel, 'input');
+        indexToggle.type = 'checkbox';
+        indexToggle.checked = this.app.storage.indexPadding.enabled;
+        $element(indexLabel, 'span', '', dialogLang.index_padding);
+
+        const widthLabel = $element(indexRow, 'label', 'tmd-index-width');
+        $element(widthLabel, 'span', '', dialogLang.index_width);
+        const widthSelect = $element(widthLabel, 'select', 'tmd-format-select');
+        for (const width of Config.indexWidths) {
+            $element(widthSelect, 'option', '', String(width)).value = width;
+        }
+        widthSelect.value = this.app.storage.indexPadding.width;
+        widthSelect.disabled = !indexToggle.checked;
+        const readIndexPadding = () => ({ enabled: indexToggle.checked, width: Number(widthSelect.value) });
 
         let shortcut_enabled_label = $element(left_checkbox_group, 'label', 'tmd-checkbox-label');
         shortcut_enabled_label.style.marginBottom = '0';
@@ -963,9 +1350,11 @@ class UIManager {
 
         let preview_title = $element(settingsContainer, 'div', 'tmd-pattern-label', dialogLang.preview || 'Preview:');
         preview_title.style.marginTop = '15px';
-        let preview_box = $element(settingsContainer, 'div', 'tmd-preview-box');
-        let preview_error = $element(settingsContainer, 'div', 'tmd-preview-error', dialogLang.empty_pattern || 'Empty');
-        let saveSettingsBtn = $element(settingsContainer, 'button', 'tmd-btn-save', dialogLang.save || 'Save');
+
+        let previewRow = $element(settingsContainer, 'div', 'tmd-preview-row');
+        let preview_box = $element(previewRow, 'div', 'tmd-preview-box');
+        let preview_error = $element(previewRow, 'div', 'tmd-preview-error', dialogLang.empty_pattern || 'Empty');
+        let saveSettingsBtn = $element(previewRow, 'button', 'tmd-btn-save', dialogLang.save || 'Save');
 
         const updatePreview = () => {
             let val = pattern_input.value.trim();
@@ -977,7 +1366,7 @@ class UIManager {
             let mockInfo = {
                 'status-id': '20231011', 'user-name': 'Jingliu', 'user-id': 'Jingliu_love',
                 'rt-user-name': 'Zpang', 'rt-user-id': 'chirong726',  // <--- 新增這兩項
-                'fav-count': '999', 'file-type': 'photo', 'file-name': 'original_pic', 'media-count': '2', 'index': '1'
+                'fav-count': '999', 'file-type': 'photo', 'file-name': 'original_pic', 'media-count': '2', 'index': Utils.formatIndex(1, readIndexPadding())
             };
 
             let out = val.split('\n').join('');
@@ -992,10 +1381,17 @@ class UIManager {
             let textLength = out.match(/{full-text:(\d+)}/) ? parseInt(out.match(/{full-text:(\d+)}/)[1], 10) : 999;
             mockInfo['full-text'] = 'This is a sample tweet text preview.'.substring(0, textLength);
 
-            let parsed = (out.replace(/\.?{file-ext}/, '') + (!out.includes('{index}') && !out.includes('{file-name}') ? '-1' : '') + '.jpg').replace(/{([^{}:]+)(:[^{}]+)?}/g, (_, name) => mockInfo[name] != null ? mockInfo[name] : '');
+            const ext = photoFormatSelect.value === 'original' ? 'jpg' : photoFormatSelect.value;
+            let parsed = (out.replace(/\.?{file-ext}/, '') + (!out.includes('{index}') && !out.includes('{file-name}') ? '-' + mockInfo.index : '') + '.' + ext).replace(/{([^{}:]+)(:[^{}]+)?}/g, (_, name) => mockInfo[name] != null ? mockInfo[name] : '');
             preview_box.innerText = parsed;
         };
         pattern_input.addEventListener('input', updatePreview);
+        indexToggle.addEventListener('change', () => {
+            widthSelect.disabled = !indexToggle.checked;
+            updatePreview();
+        });
+        widthSelect.addEventListener('change', updatePreview);
+        photoFormatSelect.addEventListener('change', updatePreview);
 
         pattern_input.value = currentPattern;
         updateTagModeUI();
@@ -1074,7 +1470,10 @@ class UIManager {
         saveSettingsBtn.onclick = async () => {
             await this.app.storage.setSetting('save_history', save_history_input.checked);
             await this.app.storage.setSetting('auto_bookmark', auto_bookmark_input.checked);
+            await this.app.storage.setSetting('download_subfolder', download_subfolder_input.checked);
+            await this.app.storage.setSetting('photo_format', photoFormatSelect.value);
             await this.app.storage.setSetting('shortcut_enabled', shortcut_enabled_input.checked);
+            await this.app.storage.setSetting('index_padding', readIndexPadding());
             await this.app.storage.setSetting('filename', pattern_input.value);
             await this.app.storage.setSetting('shortcut_key', shortcut_input.value);
 
@@ -1087,97 +1486,141 @@ class UIManager {
     }
 
     addButtonsToArticle(article) {
-        if (article.dataset.detected) return;
-        article.dataset.detected = 'true';
+        const own = selector => Array.from(article.querySelectorAll(selector))
+        .filter(el => el.closest('article') === article);
+        const remaining = new Set(own('.tmd-down:not(.tmd-media)'));
+        const wrapper = article.parentElement?.closest('[role="link"][data-href]');
+        const permalink = own('a[href*="/status/"]').find(link => !link.closest('.tmd-down'));
+        const path = wrapper?.getAttribute('data-href') || permalink?.pathname || '';
+        const statusId = path.match(/\/status\/(\d+)(?:[/?#]|$)/)?.[1];
+        const photos = own('a[href*="/photo/"]').filter(link =>
+                                                        link.pathname.includes('/status/' + statusId + '/photo/'));
+        const hasMedia = photos.length || own([
+            'video', '[data-testid="videoPlayer"]', 'button[data-testid="playButton"]',
+            'div[role="progressbar"]', 'a[href="/settings/content_you_see"]',
+            'div.media-image-container', 'div.media-preview-container',
+            'div[aria-labelledby]>div:first-child>div[role="button"][tabindex="0"]',
+        ].join(',')).length;
 
-        let retweeter_name = '';
-        let retweeter_id = '';
-
-        let media = article.querySelector(['a[href*="/photo/1"]', 'div[role="progressbar"]', 'button[data-testid="playButton"]', 'a[href="/settings/content_you_see"]', 'div.media-image-container', 'div.media-preview-container', 'div[aria-labelledby]>div:first-child>div[role="button"][tabindex="0"]'].join(','));
-        if (media) {
-            let status_id = article.querySelector('a[href*="/status/"]').href.split('/status/').pop().split('/').shift();
-
-            let socialContext = article.querySelector('[data-testid="socialContext"]');
-            if (socialContext) {
-                let rawText = socialContext.textContent.trim();
-                let lastSpaceIndex = rawText.lastIndexOf(' ');
-                retweeter_name = lastSpaceIndex !== -1 ? rawText.substring(0, lastSpaceIndex).trim() : rawText;
-                let href = socialContext.closest('a')?.getAttribute('href');
-                retweeter_id = href ? href.replace('/', '') : '';
+        const ensureButton = (parent, index, after) => {
+            const kind = index ? 'tmd-img' : 'tmd-post';
+            const existing = Array.from(remaining).find(button =>
+                                                        button.parentElement === parent && button.classList.contains(kind) &&
+                                                        button.dataset.tmdStatus === statusId && button.dataset.tmdIndex === (index || '') &&
+                                                        button.onclick);
+            if (existing) {
+                remaining.delete(existing);
+                return;
             }
 
-            let btn_share = Array.from(article.querySelector('div[role="group"]:last-of-type, ul.tweet-actions, ul.tweet-detail-actions').querySelectorAll(':scope>div>div, li.tweet-action-item>a, li.tweet-detail-action-item>a')).pop().parentNode;
-            let btn_down = btn_share.cloneNode(true);
-
-            btn_down.querySelector('button')?.removeAttribute('disabled');
-            if (this.app.isTweetDeck) {
-                btn_down.firstElementChild.innerHTML = `<svg viewBox="0 0 24 24" style="width: 18px; height: 18px;">${Config.svg}</svg>`;
-                btn_down.firstElementChild.removeAttribute('rel');
-                btn_down.classList.replace("pull-left", "pull-right");
-            } else {
-                btn_down.querySelector('svg').innerHTML = Config.svg;
-            }
-
-            let is_exist = this.app.storage.isDownloaded(status_id);
-            this.setButtonStatus(btn_down, 'tmd-down');
-            this.setButtonStatus(btn_down, is_exist ? 'exist' : 'download', is_exist ? this.lang.completed : this.lang.download);
-
-            btn_share.parentNode.insertBefore(btn_down, btn_share.nextSibling);
-            btn_down.onclick = () => {
-                this.app.handleDownloadClick(btn_down, status_id, is_exist, null, retweeter_name, retweeter_id);
-
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.classList.add('tmd-down', kind);
+            if (!index) button.classList.add('text-secondary');
+            button.dataset.tmdStatus = statusId;
+            button.dataset.tmdIndex = index || '';
+            const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">' + Config.svg + '</svg>';
+            button.innerHTML = index ? '<div><div>' + icon + '</div></div>' : icon;
+            const downloaded = !index && this.app.storage.isDownloaded(statusId);
+            this.setButtonStatus(button, downloaded ? 'exist' : 'download', downloaded ? this.lang.completed : this.lang.download);
+            button.onclick = e => {
+                e.preventDefault();
+                e.stopPropagation();
+                const context = article.querySelector('[data-testid="socialContext"]');
+                const text = context?.textContent.trim() || '';
+                const space = text.lastIndexOf(' ');
+                const name = space === -1 ? text : text.slice(0, space).trim();
+                const user = context?.closest('a')?.getAttribute('href')?.replace('/', '') || '';
+                this.app.handleDownloadClick(button, statusId, this.app.storage.isDownloaded(statusId), index, name, user);
                 if (this.app.storage.autoBookmarkFlag) {
-                    // let bookmarkBtn = article.querySelector('[data-testid="bookmark"]');
-                    let bookmarkBtn = btn_share.parentNode.querySelector('button[data-testid="bookmark"]');
-                    if (bookmarkBtn) {
-                        bookmarkBtn.click();
-                    }
+                    const bookmark = own('button[data-testid="bookmark"], [data-engagement-action="bookmark"] button[aria-pressed="false"]')
+                    .find(el => !el.closest('.tmd-down'));
+                    bookmark?.click();
                 }
             };
+            if (after) after.after(button);
+            else parent.appendChild(button);
+        };
+
+        if (statusId && hasMedia) {
+            const share = own('[data-engagement-action="share"]')
+            .find(el => !el.closest('.tmd-down') && el.closest('[role="group"]'));
+            if (share) {
+                ensureButton(share.parentElement, null, share);
+            } else {
+                const toolbar = own('ul.tweet-actions, ul.tweet-detail-actions, div[role="group"]')
+                .filter(el => el.matches('ul') || el.querySelector('button, [role="button"], a, [data-testid]')).pop();
+                if (toolbar) ensureButton(toolbar, null);
+            }
+            if (photos.length > 1) {
+                for (const photo of photos) {
+                    const index = photo.pathname.match(/\/photo\/(\d+)\/?$/)?.[1];
+                    if (index) ensureButton(photo.parentElement, index);
+                }
+            }
         }
+        // Drop obsolete controls when the timeline reuses a post or replaces its toolbar.
+        for (const button of remaining) button.remove();
+    }
 
-        let imgs = article.querySelectorAll('a[href*="/photo/"]');
-        if (imgs.length > 1) {
-            let status_id = article.querySelector('a[href*="/status/"]').href.split('/status/').pop().split('/').shift();
-            imgs.forEach(img => {
-                let index = img.href.split('/status/').pop().split('/').pop();
-                let is_exist = this.app.storage.isDownloaded(status_id);
-                let btn_down = document.createElement('div');
-
-                btn_down.innerHTML = `<div><div><svg viewBox="0 0 24 24" style="width: 18px; height: 18px;">${Config.svg}</svg></div></div>`;
-                btn_down.classList.add('tmd-down', 'tmd-img');
-                this.setButtonStatus(btn_down, 'download');
-                img.parentNode.appendChild(btn_down);
-
-                btn_down.onclick = e => {
-                    e.preventDefault();
-                    this.app.handleDownloadClick(btn_down, status_id, is_exist, index, retweeter_name, retweeter_id);
-
-                    if (this.app.storage.autoBookmarkFlag && btn_share) {
-                        // let bookmarkBtn = article.querySelector('[data-testid="bookmark"]');
-                        let bookmarkBtn = btn_share.parentNode.querySelector('button[data-testid="bookmark"]');
-                        if (bookmarkBtn) {
-                            bookmarkBtn.click();
-                        }
+    observePosts() {
+        const mediaTileSelector = 'li[role="listitem"], [id^="urt:photos:"] div[role="listitem"]';
+        const selector = 'article, ' + mediaTileSelector;
+        const collect = (root, pending) => {
+            if (root.matches(selector)) pending.add(root);
+            root.querySelectorAll(selector).forEach(el => pending.add(el));
+        };
+        const update = pending => {
+            for (const el of pending) {
+                if (!el.isConnected) continue;
+                if (el.matches('article')) this.addButtonsToArticle(el);
+                else if (el.matches(mediaTileSelector)) this.addButtonsToMediaList([el]);
+            }
+        };
+        const observer = new MutationObserver(records => {
+            const pending = new Set();
+            for (const record of records) {
+                const target = record.target;
+                if (target.closest('.tmd-down')) continue;
+                const article = target.closest('article');
+                const tile = target.closest(mediaTileSelector);
+                if (article) pending.add(article);
+                if (tile) pending.add(tile);
+                if (record.type === 'attributes') {
+                    if (!article && !tile || record.attributeName === 'data-href') collect(target, pending);
+                } else {
+                    for (const node of record.addedNodes) {
+                        if (node.nodeType === 1 && !node.matches('.tmd-down')) collect(node, pending);
                     }
-                };
-            });
-        }
+                }
+            }
+            update(pending);
+        });
+        observer.observe(document.body, {
+            subtree: true, childList: true, attributes: true,
+            attributeFilter: ['href', 'data-href', 'role', 'data-testid', 'data-engagement-action'],
+        });
+        update(document.querySelectorAll(selector));
     }
 
     addButtonsToMediaList(listitems) {
         listitems.forEach(li => {
-            if (li.dataset.tmdDetected === 'true') return;
-            let statusLink = li.querySelector('a[href*="/status/"]');
-            if (!statusLink || !statusLink.href) return;
-            li.dataset.tmdDetected = 'true';
-
-            let status_id = statusLink.href.split('/status/').pop().split(/[\/\?#]/).shift();
+            const existing = li.querySelector(':scope > .tmd-media');
+            if (li.closest('article') || li.querySelector('article')) {
+                existing?.remove();
+                return;
+            }
+            const statusLink = li.querySelector('a[href*="/status/"]');
+            const status_id = statusLink?.pathname.match(/\/status\/(\d+)(?:\/|$)/)?.[1];
+            if (existing && existing.dataset.tmdStatus === status_id && existing.onclick) return;
+            existing?.remove();
+            if (!status_id) return;
             let is_exist = this.app.storage.isDownloaded(status_id);
 
             let btn_down = document.createElement('div');
             btn_down.innerHTML = `<div><div><svg viewBox="0 0 24 24" style="width: 18px; height: 18px;">${Config.svg}</svg></div></div>`;
             btn_down.classList.add('tmd-down', 'tmd-media');
+            btn_down.dataset.tmdStatus = status_id;
             this.setButtonStatus(btn_down, is_exist ? 'exist' : 'download', is_exist ? this.lang.completed : this.lang.download);
 
             li.appendChild(btn_down);
@@ -1194,7 +1637,7 @@ class UIManager {
 class TwitterMediaDownloaderApp {
     constructor() {
         this.storage = new StorageManager();
-        this.queue = new DownloadQueue();
+        this.queue = new DownloadQueue(this.storage);
         this.ui = new UIManager(this);
         this.isTweetDeck = location.hostname.includes('tweetdeck');
     }
@@ -1202,6 +1645,7 @@ class TwitterMediaDownloaderApp {
     async init() {
         await this.storage.init();
         this.ui.injectCSS();
+        await this.ui.registerHistoryMenu();
         this.ui.renderHistoryUI();
 
         document.addEventListener('mouseover', e => {
@@ -1220,7 +1664,7 @@ class TwitterMediaDownloaderApp {
                 }
 
                 if (container) {
-                    let btn = container.querySelector('.tmd-img:hover') || container.querySelector('.tmd-media:hover') || container.querySelector('.tmd-down');
+                    let btn = container.querySelector('.tmd-img:hover') || container.querySelector('.tmd-media:hover') || container.querySelector('.tmd-post') || container.querySelector('.tmd-down');
 
                     if (btn && !btn.classList.contains('loading')) {
                         e.preventDefault();
@@ -1235,12 +1679,7 @@ class TwitterMediaDownloaderApp {
             }
         });
 
-        new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(node => {
-            let article = node.tagName === 'ARTICLE' && node || node.tagName === 'DIV' && (node.querySelector('article') || node.closest('article'));
-            if (article) this.ui.addButtonsToArticle(article);
-            let listitems = node.tagName === 'LI' && node.getAttribute('role') === 'listitem' && [node] || node.tagName === 'DIV' && node.querySelectorAll('li[role="listitem"]');
-            if (listitems) this.ui.addButtonsToMediaList(listitems);
-        }))).observe(document.body, { childList: true, subtree: true });
+        this.ui.observePosts();
     }
 
     async handleDownloadClick(btn, status_id, is_exist, index, retweeter_name = 'unknown', retweeter_id = 'unknown') {
@@ -1293,34 +1732,52 @@ class TwitterMediaDownloaderApp {
             let fetchSizePromises = [];
 
             medias.forEach((media, i) => {
+                const animatedGif = media.type === 'animated_gif';
+                const photoFormat = media.type === 'photo' && Object.hasOwn(Config.photoMime, this.storage.photoFormat)
+                ? this.storage.photoFormat : null;
                 let mp4Variants = media.video_info?.variants?.filter(n => n.content_type === 'video/mp4') || [];
-                info.url = media.type === 'photo'
-                    ? media.media_url_https + ':orig'
-                    : (mp4Variants.length > 0 ? mp4Variants.reduce((a, b) => (a.bitrate || 0) >= (b.bitrate || 0) ? a : b).url : media.video_info?.variants[0]?.url);
+                let sourcePhotoExt;
+                if (media.type === 'photo') {
+                    info.url = media.media_url_https;
+                    if (info.url?.includes('?')) {
+                        const photoUrl = new URL(info.url);
+                        sourcePhotoExt = photoUrl.searchParams.get('format');
+                        photoUrl.searchParams.set('name', 'orig');
+                        info.url = photoUrl.href;
+                    } else if (info.url) {
+                        info.url = info.url.replace(/(:\w+)?$/, ':orig');
+                    }
+                } else {
+                    info.url = mp4Variants.length > 0 ? mp4Variants.reduce((a, b) => (a.bitrate || 0) >= (b.bitrate || 0) ? a : b).url : media.video_info?.variants[0]?.url;
+                }
+                if (animatedGif) {
+                    const nativeGif = media.video_info?.variants?.find(v => v.content_type === 'image/gif' && v.url);
+                    if (nativeGif) info.url = nativeGif.url;
+                }
 
                 if (!info.url) {
                     if (--tasksLeft === 0) this.ui.setButtonStatus(btn, 'failed', 'NO_URL');
                     return;
                 }
 
-                let sizePromise = fetch(info.url, { method: 'HEAD' }).then(res => {
+                if (!animatedGif && !photoFormat) fetchSizePromises.push(fetch(info.url, { method: 'HEAD' }).then(res => {
                     let cl = res.headers.get('content-length');
                     if (cl) totalBytes += parseInt(cl, 10);
-                }).catch(() => { });
-                fetchSizePromises.push(sizePromise);
+                }).catch(() => { }));
 
                 info.file = info.url.split('/').pop().split(/[:?]/)[0];
                 info['file-name'] = info.file.split('.')[0];
-                info['file-ext'] = info.file.split('.').pop();
+                info['file-ext'] = animatedGif ? 'gif' : (photoFormat || sourcePhotoExt || info.file.split('.').pop());
                 info['file-type'] = media.type.replace('animated_', '');
-                info.index = index ? index : (i + 1);
+                info.index = Utils.formatIndex(index || (i + 1), this.storage.indexPadding);
 
                 info.out = (out.replace(/\.?{file-ext}/, '') + ((medias.length > 1 || index) && !out.includes('{index}') && !out.includes('{file-name}') ? '-' + info.index : '') + '.{file-ext}')
                     .replace(/{([^{}:]+)(:[^{}]+)?}/g, (_, name) => info[name] != null ? info[name] : '');
 
                 this.queue.add({
-                    url: info.url, name: info.out,
-                    onload: async () => {
+                    url: info.url, name: info.out, animatedGif, photoFormat,
+                    onload: async (outputBytes = 0) => {
+                        totalBytes += outputBytes;
                         if (--tasksLeft === 0) {
                             this.ui.setButtonStatus(btn, 'completed', this.ui.lang.completed);
                             if (this.storage.saveHistoryFlag && !is_exist) {
@@ -1339,7 +1796,11 @@ class TwitterMediaDownloaderApp {
                             }
                         }
                     },
-                    onerror: () => { tasksLeft = -1; this.ui.setButtonStatus(btn, 'failed', 'ERROR'); }
+                    onerror: error => {
+                        tasksLeft = -1;
+                        const reason = (animatedGif || photoFormat) && (error?.message || error?.error);
+                        this.ui.setButtonStatus(btn, 'failed', reason || 'ERROR');
+                    }
                 });
             });
         } else {
